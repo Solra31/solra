@@ -13,7 +13,8 @@ Thư viện cá nhân để theo dõi tủ manga và sách. Mở app là bước
 - Theo dõi từng tập: đã có, đã đọc, còn thiếu. Có đánh giá sao, thể loại, giá bìa và ghi chú.
 - Ghi giá mua thực tế và ngày mua cho từng tập (khi có mã giảm giá), có nút giảm nhanh -10% đến -50%.
 - Trang **Chi tiêu mua sách**: tổng tiền theo tháng, biểu đồ 12 tháng, số tiền tiết kiệm, ngân sách tháng, chi tiêu theo phòng.
-- Ảnh bìa thật, hoặc bìa tự tạo với 20 màu, 8 hoạ tiết và 14 phông chữ tiếng Việt (chọn riêng cho tên, tác giả, NXB).
+- **Một phông chữ chung cho toàn app** (mặc định Be Vietnam Pro), đổi một lần ở ☰ → Phông chữ toàn app là mọi chỗ đổi theo.
+- Ảnh bìa thật, hoặc bìa tự tạo với 20 màu, 8 hoạ tiết và 14 phông chữ tiếng Việt (mặc định một phông cho cả tên, tác giả, NXB; có thể tách riêng).
 - **Nhập hàng loạt từ Excel** theo file mẫu [`templates/SOLRA_mau_nhap_sach.xlsx`](templates/SOLRA_mau_nhap_sach.xlsx): xem trước, báo lỗi từng dòng, gộp hoặc thay khi trùng tên.
 - Tập mua từ trước khi dùng app có thể đánh dấu **"Không nhớ ngày mua"**: vẫn tính vào tổng chi, không tính vào tháng nào.
 - Xuất Excel (trang Manga, Sách, Tổng hợp, Lịch sử mua). Sao lưu và khôi phục bằng file JSON.
