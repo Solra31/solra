@@ -163,18 +163,20 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 .corridor{background-image:var(--damaskimg);padding:26px max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
 .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,42vw),1fr));gap:34px clamp(14px,3vw,36px);max-width:1180px;margin:0 auto}
 .door{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:center;display:flex;flex-direction:column;align-items:stretch}
-.arch{position:relative;aspect-ratio:3/4.3;border:10px solid var(--framec,var(--w2));border-bottom:0;border-radius:var(--dr,999px 999px 0 0);background:var(--w1);perspective:1600px;perspective-origin:0 50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),0 0 0 3px rgba(0,0,0,.12)}
+.arch{position:relative;aspect-ratio:var(--dar,3/4.3);border:var(--dfw,10px) solid var(--framec,var(--w2));border-bottom:0;border-radius:var(--dr,999px 999px 0 0);background:var(--w1);perspective:1600px;perspective-origin:0 50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),0 0 0 3px rgba(0,0,0,.12)}
 .inside{position:absolute;inset:0;border-radius:var(--dri,999px 999px 0 0);overflow:hidden;background-color:var(--wallc);background-image:var(--wall);display:flex;align-items:flex-end;justify-content:flex-end;padding-right:6%}
 .inside::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.05)),var(--w2);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
 .minishelf{position:relative;z-index:1;width:72%;margin-bottom:17%;display:flex;align-items:flex-end;gap:2px;padding:0 6px;border-bottom:7px solid var(--w1);box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .minishelf i{flex:none;width:9%;border-radius:2px 2px 0 0;box-shadow:inset -2px 0 0 rgba(0,0,0,.22)}
 .minishelf i.ph{border:1.5px dashed rgba(0,0,0,.35);background:transparent!important;box-shadow:none}
 .minishelf svg{margin-left:auto;width:34%;height:auto}
-.leaf{position:absolute;inset:0;border-radius:var(--dri,999px 999px 0 0);transform-origin:0 50%;transform:rotateY(-70deg);transition:transform .45s cubic-bezier(.3,.7,.3,1);background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.07) 40%,rgba(0,0,0,.12)),var(--leafc,var(--w2));box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);z-index:2}
+.leaf{position:absolute;inset:0;border-radius:var(--dri,999px 999px 0 0);transform-origin:0 50%;transform:rotateY(var(--dop,-70deg));transition:transform .45s cubic-bezier(.3,.7,.3,1);background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.07) 40%,rgba(0,0,0,.12)),var(--leafc,var(--w2));box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);z-index:2}
 .leaf::before{content:"";position:absolute;left:14%;right:14%;top:16%;height:30%;border:3px solid rgba(0,0,0,.18);border-radius:999px 999px 6px 6px}
 .leaf::after{content:"";position:absolute;left:14%;right:14%;top:54%;height:32%;border:3px solid rgba(0,0,0,.18);border-radius:6px}
 .knob{position:absolute;right:9%;top:52%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6dd8f,var(--brass) 55%,#8a6a22);z-index:1}
-.door:hover .leaf,.door:focus-visible .leaf{transform:rotateY(-82deg)}
+.door:hover .leaf,.door:focus-visible .leaf{transform:rotateY(var(--dop2,-82deg))}
+.leaf.img{background-size:cover!important;background-position:center!important}.leaf.img::before,.leaf.img::after{display:none}
+.leaf.noknob .knob{display:none}
 .door.opening .leaf{transform:rotateY(-104deg)}
 .door:focus-visible{outline:3px solid var(--brass);outline-offset:6px;border-radius:8px}
 .mat{position:relative;z-index:3;height:12px;margin:0 -12px;background:var(--wains);border-radius:0 0 6px 6px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
@@ -202,7 +204,7 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 .rrow select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:42px;padding:0 6px}
 .rrow .ops{display:flex;gap:4px}
 .rrow .ops button{min-width:38px;min-height:40px;background:var(--bg);border:1.5px solid var(--soft);border-radius:6px;cursor:pointer;font-weight:800}
-@media(max-width:600px){.rrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rrow .ops{grid-column:1/-1;justify-content:flex-end}.doors{gap:26px 14px}.arch{border-width:7px}.plaque b{font-size:13.5px}.plaque small{font-size:11.5px}.greet{font-size:16px}}
+@media(max-width:600px){.rrow{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.rrow .ops{grid-column:1/-1;justify-content:flex-end}.doors{gap:26px 14px}.arch{border-width:var(--dfw2,7px)}.plaque b{font-size:13.5px}.plaque small{font-size:11.5px}.greet{font-size:16px}}
 .buy{margin-top:12px;border:1.5px solid var(--line);border-radius:8px;padding:12px;background:var(--panel)}
 .buy .bh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline;margin-bottom:8px}
 .buy .bh b{font-size:16px}
@@ -628,7 +630,7 @@ function render(){
   renderStatus();renderHero();if(!(searching&&document.activeElement&&document.activeElement.id==='q'))renderNav();renderShelf();if(!$('menu').hidden)renderMenu()}
 
 /* ---- lobby config ---- */
-const LOBBY_DEF={wall:'#efe5cf',pat:'damask',patc:'',wains:'wood',sign:'wood',signTop:'THƯ VIỆN',signMain:'SOLRA',shape:'arch',doorMode:'room',doorColor:'#8b5e3c',frameColor:'',doorColors:{},doorDeco:'none',hall:[],rug:'#a8322a',bg:null,bgMode:'cover',bgSize:160,bgDim:25,logo:null,logoOnly:false,stickers:[],doorImg:null,doorImgSize:34};
+const LOBBY_DEF={wall:'#efe5cf',pat:'damask',patc:'',wains:'wood',sign:'wood',signTop:'THƯ VIỆN',signMain:'SOLRA',shape:'arch',doorMode:'room',doorColor:'#8b5e3c',frameColor:'',doorColors:{},doorDeco:'none',hall:[],rug:'#a8322a',bg:null,bgMode:'cover',bgSize:160,bgDim:25,logo:null,logoOnly:false,stickers:[],doorImg:null,doorImgSize:34,dcR:100,dAspect:1.43,dFrame:10,dOpen:70,leafImg:null,noKnob:false};
 const lob=()=>({...LOBBY_DEF,...(prefs.lobby||{}),doorColors:{...((prefs.lobby||{}).doorColors||{})},hall:[...(((prefs.lobby||{}).hall)||[])],stickers:(((prefs.lobby||{}).stickers)||[]).map(x=>({...x}))});
 const imgUrl=o=>!o?'':o.a&&/^[A-Za-z0-9_-]{1,80}$/.test(o.a)?'/_blob/'+o.a:(typeof o.d==='string'&&/^data:image\/(png|jpeg|webp|gif|svg\+xml);/.test(o.d)?o.d:'');
 const lum=h=>{const m=/^#([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
@@ -648,7 +650,9 @@ const patColor=L=>L.patc||(lum(L.wall)<.5?'rgba(255,255,255,.13)':'rgba(110,76,4
 const WALL_SW=['#efe5cf','#f6efe2','#ffffff','#f4f4f2','#f7e8ef','#e8f1f8','#e6efe0','#d9c3a0','#b3261e','#8a1c1c','#1f4d3a','#1f3b5c','#141c33','#2a1c10','#3a2f4f','#111111'];
 const DOOR_SW=['#8b5e3c','#5a3a22','#c97a40','#d9b48a','#f3ead8','#ffffff','#c8322a','#e0457b','#f4a7bb','#6b3fa0','#1f4e8c','#7ec8e3','#0f6b5c','#6aa457','#e2b64b','#33414f','#1c1c1c'];
 const SIGNS={wood:'Gỗ trầm',marble:'Đá cẩm thạch',gold:'Mạ vàng',neon:'Đèn neon',paper:'Giấy vẽ tay',red:'Đỏ Tết',green:'Xanh rêu'};
-const SHAPES={arch:['Vòm tròn','999px 999px 0 0'],low:['Vòm thấp','50% 50% 0 0 / 22% 22% 0 0'],rect:['Chữ nhật','8px 8px 0 0'],round:['Bo góc','28px 28px 0 0']};
+const SHAPES={arch:['Vòm tròn','999px 999px 0 0'],low:['Vòm thấp','50% 50% 0 0 / 22% 22% 0 0'],rect:['Chữ nhật','8px 8px 0 0'],round:['Bo góc','28px 28px 0 0'],custom:['Tự chỉnh','']};
+function doorVars(L){if(L.shape!=='custom')return `--dr:${SHAPES[L.shape][1]};--dri:${SHAPES[L.shape][1]}`;const a=Math.max(1,Math.min(2,+L.dAspect||1.43)),h=Math.max(0,Math.min(100,+L.dcR))/2,v=(h/a).toFixed(2),rad=`${h}% ${h}% 0 0 / ${v}% ${v}% 0 0`,fw=Math.max(0,Math.min(24,+L.dFrame)),op=Math.max(0,Math.min(88,+L.dOpen));
+  return `--dr:${rad};--dri:${rad};--dar:1/${a};--dfw:${fw}px;--dfw2:${Math.round(fw*.7)}px;--dop:-${op}deg;--dop2:-${Math.min(100,op+12)}deg`}
 const DDECO={none:'Không',wreath:'Vòng hoa',bow:'Nơ hồng',lanterns:'Đèn lồng',lights:'Dây đèn',plants:'Chậu cây',garland:'Dây hoa'};
 const HDECO={chandelier:'Đèn chùm',bunting:'Dây cờ',lights:'Dây đèn sảnh',plants:'Cây cảnh',rug:'Thảm đỏ',lanterns:'Đèn lồng sảnh',stars:'Sao treo'};
 const LPRESETS={
@@ -694,7 +698,7 @@ function hallVars(L){const pc=patColor(L),ps=(HALL_PATS[L.pat]||HALL_PATS.none).
   const w=L.wains==='dark'?['#3a2818','#4a3320']:L.wains==='white'?['#e9e4da','#f6f3ec']:L.wains==='none'?['transparent','transparent']:['#7b5232','#8e6340'];
   const bu=imgUrl(L.bg),ov=`linear-gradient(color-mix(in srgb,${L.wall} ${+L.bgDim||0}%,transparent),color-mix(in srgb,${L.wall} ${+L.bgDim||0}%,transparent))`;
   const bgcss=bu?(L.bgMode==='tile'?`;background-image:${ov},url("${bu}");background-size:auto,${+L.bgSize||160}px;background-repeat:repeat`:`;background-image:${ov},url("${bu}");background-size:cover;background-position:center;background-attachment:local`):'';
-  return esc(`--hall:${L.wall};--hallink:${dark?'#f6efe2':'#2a1c10'};--damaskimg:${bu?'none':ps?svgUrl(ps):'none'}${bgcss};--wains:${w[0]};--wains2:${w[1]};--rugc:${L.rug||'#a8322a'};--dr:${SHAPES[L.shape][1]};--dri:${SHAPES[L.shape][1]}`)}
+  return esc(`--hall:${L.wall};--hallink:${dark?'#f6efe2':'#2a1c10'};--damaskimg:${bu?'none':ps?svgUrl(ps):'none'}${bgcss};--wains:${w[0]};--wains2:${w[1]};--rugc:${L.rug||'#a8322a'};${doorVars(L)}`)}
 
 /* ---- lobby ---- */
 let lq='';
@@ -708,7 +712,7 @@ function renderLobby(){
   const doors=rooms().map(room=>{const inR=v.filter(s=>roomOf(s)===room.id),o=inR.reduce((t,s)=>t+s.owned.length,0),r=inR.reduce((t,s)=>t+s.read.length,0);
     const sp=inR.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,6);
     const spines=(sp.length?sp:[null,null,null,null]).map((s,i)=>s?`<i style="height:${38+((s.title.length*7+i*11)%26)}%;background-color:${esc(s.color||'#33414f')};${patBg(s.pattern)}"></i>`:`<i class="ph" style="height:${40+i*6}%"></i>`).join('');
-    return `<button class="door" data-room="${esc(room.id)}" aria-label="Vào ${esc(room.name)}"><div class="arch" style="${doorStyle(room)}"><div class="inside"><div class="minishelf" style="height:46%">${spines}${ornFor(SKINS[room.skin]?room.skin:'paper',0)}</div></div><div class="leaf"><span class="knob"></span></div>${dd}</div><div class="mat"></div>
+    return `<button class="door" data-room="${esc(room.id)}" aria-label="Vào ${esc(room.name)}"><div class="arch" style="${doorStyle(room)}"><div class="inside"><div class="minishelf" style="height:46%">${spines}${ornFor(SKINS[room.skin]?room.skin:'paper',0)}</div></div><div class="leaf${imgUrl(L.leafImg)?' img':''}${L.noKnob?' noknob':''}"${imgUrl(L.leafImg)?` style="${esc(`background:url("${imgUrl(L.leafImg)}") center/cover`)}"`:''}><span class="knob"></span></div>${dd}</div><div class="mat"></div>
       <div class="plaque"><b>${esc(room.name)}</b><small>${inR.length} đầu sách · ${fmt(o)} cuốn${o?` · đọc ${Math.round(r/o*100)}%`:''}</small></div></button>`}).join('');
   let res='';
   if(lq.trim()){const t=lq.trim().toLowerCase();const hits=Object.entries(items).map(([id,s])=>({id,...s})).filter(s=>[s.title,s.author,s.publisher,s.genres].join(' ').toLowerCase().includes(t)).slice(0,30);
@@ -760,6 +764,16 @@ function drawLobbyEdit(){if(!le)return;const L=lob(),T=le.tab;
     <label class="rng"><span>Làm nhạt ảnh</span><input type="range" min="0" max="85" step="5" data-lnum="bgDim" value="${+L.bgDim||0}"><b>${+L.bgDim||0}%</b></label><p class="hint">Làm nhạt bằng màu nền sảnh để chữ dễ đọc hơn.</p>`:''}
     <h4>Logo trên biển hiệu</h4><div class="uprow">${th(L.logo)}<div class="upbtns"><button class="btn ghost small" data-up="logo">${L.logo?'Đổi logo':'Tải logo lên'}</button>${L.logo?'<button class="btn ghost small" data-uprm="logo">Bỏ</button>':''}</div><span></span></div>
     ${L.logo?`<label class="ck" style="margin-top:6px"><input type="checkbox" data-lchk="logoOnly"${L.logoOnly?' checked':''}>Chỉ hiện logo, ẩn chữ</label>`:''}
+    <h4>Kiểu cửa của bạn</h4>
+    <div class="chips2"><button data-lset="shape" data-val="custom" aria-pressed="${L.shape==='custom'}">Dùng kiểu cửa tự chỉnh</button>${L.shape==='custom'?'':`<span class="hint" style="align-self:center">Đang dùng: ${SHAPES[L.shape][0]}</span>`}</div>
+    <label class="rng"><span>Độ cong đỉnh</span><input type="range" min="0" max="100" step="5" data-lnum="dcR" data-unit="%" value="${+L.dcR}"><b>${+L.dcR}%</b></label>
+    <label class="rng"><span>Chiều cao</span><input type="range" min="1" max="2" step="0.05" data-lnum="dAspect" data-unit="×" value="${+L.dAspect}"><b>${+L.dAspect}×</b></label>
+    <label class="rng"><span>Độ dày khung</span><input type="range" min="0" max="24" step="1" data-lnum="dFrame" data-unit="px" value="${+L.dFrame}"><b>${+L.dFrame}px</b></label>
+    <label class="rng"><span>Độ mở cánh</span><input type="range" min="0" max="88" step="2" data-lnum="dOpen" data-unit="°" value="${+L.dOpen}"><b>${+L.dOpen}°</b></label>
+    <p class="hint">Độ cong 0% là cửa vuông, 100% là vòm tròn. Kéo thanh nào thì sảnh chuyển sang kiểu tự chỉnh.</p>
+    <div class="uprow">${th(L.leafImg)}<div class="upbtns"><button class="btn ghost small" data-up="leafImg">${L.leafImg?'Đổi ảnh cánh cửa':'Tải ảnh cánh cửa'}</button>${L.leafImg?'<button class="btn ghost small" data-uprm="leafImg">Bỏ</button>':''}</div><span></span></div>
+    <label class="ck" style="margin-top:6px"><input type="checkbox" data-lchk="noKnob"${L.noKnob?' checked':''}>Ẩn tay nắm cửa</label>
+    <p class="hint">Ảnh cánh cửa phủ kín cánh cửa của mọi phòng (ảnh dọc, tỉ lệ khoảng 2:3 là đẹp nhất). Màu khung cửa chỉnh ở tab Cửa.</p>
     <h4>Hình trang trí trên cửa</h4><div class="uprow">${th(L.doorImg)}<div class="upbtns"><button class="btn ghost small" data-up="doorImg">${L.doorImg?'Đổi hình':'Tải hình lên'}</button>${L.doorImg?'<button class="btn ghost small" data-uprm="doorImg">Bỏ</button>':''}</div><span></span></div>
     ${L.doorImg?`<label class="rng"><span>Cỡ</span><input type="range" min="12" max="90" step="2" data-lnum="doorImgSize" value="${+L.doorImgSize||34}"><b>${+L.doorImgSize||34}%</b></label><p class="hint">Hình gắn lên đầu mọi cửa, cùng với kiểu trang trí cửa có sẵn (có thể chọn "Không" ở tab Cửa).</p>`:''}
     <h4>Đồ trang trí của bạn (${L.stickers.length})</h4><p class="hint" style="margin-top:0">Kéo hình trên sảnh để đặt vào chỗ bạn muốn.</p>
@@ -773,7 +787,7 @@ function drawLobbyEdit(){if(!le)return;const L=lob(),T=le.tab;
 }
 let upTarget=null;
 async function upImage(f,kind){const svg=f.type==='image/svg+xml';if(svg&&f.size>300000)throw{code:'too_large'};
-  const max=kind==='bg'?1800:kind==='logo'?600:kind==='sticker'?700:500,alpha=kind!=='bg';
+  const max=kind==='bg'?1800:kind==='logo'?600:kind==='sticker'?700:kind==='leafImg'?700:500,alpha=kind!=='bg';
   if(assets){let blob=f;if(!svg){const c=await shrink(f,max);blob=await new Promise(ok=>c.toBlob(ok,alpha?'image/png':'image/jpeg',.86))}const res=await assets.upload(blob);return{a:res.id}}
   if(svg){return{d:await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(f)})}}
   const c=await shrink(f,(kind==='bg'?1000:kind==='sticker'?420:360)*(idb.db?1.6:1));let du=c.toDataURL(alpha?'image/webp':'image/jpeg',.82);if(alpha&&!du.startsWith('data:image/webp'))du=c.toDataURL('image/png');return{d:du}}
@@ -783,7 +797,7 @@ $('lfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f|
     else{setLob({[kind]:o});toast('Đã cập nhật hình.')}}
   catch(err){toast(err&&err.code==='too_large'?'Hình quá lớn, hãy chọn file nhỏ hơn.':'Không tải được hình ('+((err&&err.code)||'lỗi')+').')}};
 $('ldlg').addEventListener('input',e=>{const t=e.target;if(!le)return;const L=lob();
-  if(t.dataset.lnum){prefs.lobby={...L,[t.dataset.lnum]:+t.value};renderLobby();t.nextElementSibling.textContent=t.value+(t.dataset.lnum==='bgSize'?'px':'%');clearTimeout(leT);leT=setTimeout(()=>savePrefs(),600);return}
+  if(t.dataset.lnum){const k=t.dataset.lnum,patch={[k]:+t.value};if(/^d(cR|Aspect|Frame|Open)$/.test(k)&&L.shape!=='custom'){patch.shape='custom';const ch=$('ldlg').querySelector('[data-lset=shape][data-val=custom]');if(ch)ch.setAttribute('aria-pressed','true')}prefs.lobby={...L,...patch};renderLobby();t.nextElementSibling.textContent=t.value+(t.dataset.unit||(k==='bgSize'?'px':'%'));clearTimeout(leT);leT=setTimeout(()=>savePrefs(),600);return}
   if(t.dataset.stkw||t.dataset.stkr){const i=+(t.dataset.stkw||t.dataset.stkr),st=L.stickers.map(x=>({...x}));if(t.dataset.stkw){st[i].w=+t.value;t.nextElementSibling.textContent=t.value}else{st[i].r=+t.value;t.nextElementSibling.textContent=t.value+'°'}prefs.lobby={...L,stickers:st};renderLobby();clearTimeout(leT);leT=setTimeout(()=>savePrefs(),600)}});
 $('ldlg').addEventListener('change',e=>{const t=e.target;if(t.dataset.lchk&&le){setLob({[t.dataset.lchk]:t.checked})}});
 /* drag stickers on the hall while editing */
@@ -801,7 +815,7 @@ $('ldlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   if(b.dataset.le==='done'){$('ldlg').hidden=true;le=null;document.body.classList.remove('editing');clearTimeout(leT);savePrefs();return}
   if(b.dataset.le==='undo'){try{prefs.lobby=JSON.parse(le.undo)}catch(x){}setLob({});return}
   if(b.dataset.le==='reset'){prefs.lobby={};setLob({});return}
-  if(b.dataset.preset){const keep={signTop:L.signTop,signMain:L.signMain,logo:L.logo,logoOnly:L.logoOnly,stickers:L.stickers,doorImg:L.doorImg,doorImgSize:L.doorImgSize};prefs.lobby={...LOBBY_DEF,...LPRESETS[b.dataset.preset].set,...keep};setLob({});toast('Đã áp dụng mẫu '+LPRESETS[b.dataset.preset].name);return}
+  if(b.dataset.preset){const keep={signTop:L.signTop,signMain:L.signMain,logo:L.logo,logoOnly:L.logoOnly,stickers:L.stickers,doorImg:L.doorImg,doorImgSize:L.doorImgSize,leafImg:L.leafImg,noKnob:L.noKnob};prefs.lobby={...LOBBY_DEF,...LPRESETS[b.dataset.preset].set,...keep};setLob({});toast('Đã áp dụng mẫu '+LPRESETS[b.dataset.preset].name);return}
   if(b.dataset.lset){const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({[b.dataset.lset]:b.dataset.val});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
   if(b.dataset.hdeco){const h=new Set(L.hall);h.has(b.dataset.hdeco)?h.delete(b.dataset.hdeco):h.add(b.dataset.hdeco);const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({hall:[...h]});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
   if(b.dataset.dreset){const dc={...L.doorColors};delete dc[b.dataset.dreset];const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({doorColors:dc});$('ldlg').querySelector('.lbody').scrollTop=sc;return}});
@@ -845,7 +859,7 @@ async function assetToData(id){try{const r=await fetch('/_blob/'+encodeURICompon
 async function inlineImg(o){if(!o)return o;if(o.a){const d=await assetToData(o.a);return d?{d}:null}return o}
 async function backup(){toast('Đang tạo file sao lưu (kèm ảnh)…');
   try{const its={};let nImg=0,miss=0;for(const [id,s] of Object.entries(items)){const c={...s};if(c.cover){const d=await assetToData(c.cover);if(d){c.coverData=d;nImg++}else miss++;delete c.cover}else if(c.coverData)nImg++;its[id]=c}
-    const L={...(prefs.lobby||{})};for(const k of ['bg','logo','doorImg'])if(L[k])L[k]=await inlineImg(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await inlineImg(x.img)})))).filter(x=>x.img);
+    const L={...(prefs.lobby||{})};for(const k of ['bg','logo','doorImg','leafImg'])if(L[k])L[k]=await inlineImg(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await inlineImg(x.img)})))).filter(x=>x.img);
     const rms=rooms().map(x=>({...x}));for(const x of rms){if(x.wall){const d=await assetToData(x.wall);if(d)x.wallData=d;delete x.wall}}
     const data={app:'SOLRA',version:2,exportedAt:new Date().toISOString(),prefs:{rooms:rms,lobby:L,budget:prefs.budget||0},items:its};
     await saveFile(`SOLRA_saoluu_${stamp()}.json`,'application/json',JSON.stringify(data));if(miss)toast(`Đã sao lưu, ${miss} ảnh bìa không tải được nên bị bỏ qua.`)}
@@ -857,7 +871,7 @@ $('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     if(Array.isArray(P.rooms)&&P.rooms.length){const rs=[];for(const x of P.rooms){if(!x||typeof x.id!=='string'||!/^[A-Za-z0-9-]+$/.test(x.id))continue;const o={id:x.id,name:String(x.name||'Phòng'),skin:SKINS[x.skin]?x.skin:'paper'};
         if(typeof x.wallData==='string'&&x.wallData.startsWith('data:image/')){const a=await dataToAsset(x.wallData);if(a)o.wall=a;else o.wallData=x.wallData}rs.push(o)}prefs.rooms=rs}
     if(P.lobby&&typeof P.lobby==='object'){const L={...P.lobby};const fix=async o=>{if(!o||typeof o!=='object')return null;if(o.d){const a=await dataToAsset(o.d);return a?{a}:{d:o.d}}return null};
-      for(const k of ['bg','logo','doorImg'])if(L[k])L[k]=await fix(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await fix(x.img)})))).filter(x=>x.img);prefs.lobby=L}
+      for(const k of ['bg','logo','doorImg','leafImg'])if(L[k])L[k]=await fix(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await fix(x.img)})))).filter(x=>x.img);prefs.lobby=L}
     if(P.budget!=null)prefs.budget=+P.budget||0;savePrefs();
     let n=0;for(const [id,it] of Object.entries(d.items)){if(/^[A-Za-z0-9_-]{1,60}$/.test(id)&&it&&typeof it.title==='string'){const c={...it};delete c.cover;
         if(assets&&typeof c.coverData==='string'&&c.coverData.startsWith('data:image/')){const a=await dataToAsset(c.coverData);if(a){c.cover=a;delete c.coverData}}
