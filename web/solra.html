@@ -308,6 +308,17 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 .stepc{border:1.5px solid var(--line);border-radius:8px;padding:12px}
 .stepc b{display:block;font-size:15px;margin-bottom:4px}
 .stepc .btn{margin-top:8px}
+.sign .logo{display:block;max-width:min(260px,60vw);max-height:120px;margin:2px auto 6px;object-fit:contain}
+.stk{position:absolute;z-index:3;pointer-events:none;user-select:none;-webkit-user-drag:none;max-width:none}
+body.editing .stk{pointer-events:auto;cursor:grab;outline:2px dashed rgba(0,0,0,.35);outline-offset:3px;touch-action:none}
+body.editing .stk.sel{outline:2px solid #e0457b}
+body.editing .stk:active{cursor:grabbing}
+.uprow{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft)}
+.uprow img,.upthumb{width:56px;height:56px;object-fit:contain;border-radius:6px;border:1.5px solid var(--soft);background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px}
+.uprow input[type=range]{width:100%}
+.rng{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;margin-top:6px}
+.rng input{width:100%;min-height:0;padding:0}
+.upbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .show-s{display:none}
 @media(max-width:600px){.hero .blurb{-webkit-line-clamp:3;font-size:14px}.meta{text-align:left}.hero h1{font-size:22px}.au{font-size:15px}.stars{font-size:16px}.tabs button{font-size:11.5px;padding:0 3px}.tabs button:first-child,.tabs .ic{flex:0 0 42px}.form{grid-template-columns:minmax(0,1fr)}.dtop{grid-template-columns:96px minmax(0,1fr)}.pager .pg{min-width:70px;font-size:13px}.pager button{min-width:40px}.hide-s{display:none}.show-s{display:inline}}
 </style>
@@ -341,6 +352,7 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 <div id="ldlg" hidden></div>
 <input type="file" id="wfile" accept="image/*" hidden>
 <input type="file" id="bfile" accept="application/json,.json" hidden>
+ <input type="file" id="lfile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
 <input type="file" id="xfile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
 <div id="idlg" hidden></div>
 
@@ -606,8 +618,9 @@ function render(){
   renderStatus();renderHero();if(!(searching&&document.activeElement&&document.activeElement.id==='q'))renderNav();renderShelf();if(!$('menu').hidden)renderMenu()}
 
 /* ---- lobby config ---- */
-const LOBBY_DEF={wall:'#efe5cf',pat:'damask',patc:'',wains:'wood',sign:'wood',signTop:'THƯ VIỆN',signMain:'SOLRA',shape:'arch',doorMode:'room',doorColor:'#8b5e3c',frameColor:'',doorColors:{},doorDeco:'none',hall:[],rug:'#a8322a'};
-const lob=()=>({...LOBBY_DEF,...(prefs.lobby||{}),doorColors:{...((prefs.lobby||{}).doorColors||{})},hall:[...(((prefs.lobby||{}).hall)||[])]});
+const LOBBY_DEF={wall:'#efe5cf',pat:'damask',patc:'',wains:'wood',sign:'wood',signTop:'THƯ VIỆN',signMain:'SOLRA',shape:'arch',doorMode:'room',doorColor:'#8b5e3c',frameColor:'',doorColors:{},doorDeco:'none',hall:[],rug:'#a8322a',bg:null,bgMode:'cover',bgSize:160,bgDim:25,logo:null,logoOnly:false,stickers:[],doorImg:null,doorImgSize:34};
+const lob=()=>({...LOBBY_DEF,...(prefs.lobby||{}),doorColors:{...((prefs.lobby||{}).doorColors||{})},hall:[...(((prefs.lobby||{}).hall)||[])],stickers:(((prefs.lobby||{}).stickers)||[]).map(x=>({...x}))});
+const imgUrl=o=>!o?'':o.a&&/^[A-Za-z0-9_-]{1,80}$/.test(o.a)?'/_blob/'+o.a:(typeof o.d==='string'&&/^data:image\/(png|jpeg|webp|gif|svg\+xml);/.test(o.d)?o.d:'');
 const lum=h=>{const m=/^#([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
 const HALL_PATS={
  none:{name:'Trơn',svg:()=>''},
@@ -669,7 +682,9 @@ function doorDeco(k){switch(k){
   default:return ''}}
 function hallVars(L){const pc=patColor(L),ps=(HALL_PATS[L.pat]||HALL_PATS.none).svg(pc),dark=lum(L.wall)<.5;
   const w=L.wains==='dark'?['#3a2818','#4a3320']:L.wains==='white'?['#e9e4da','#f6f3ec']:L.wains==='none'?['transparent','transparent']:['#7b5232','#8e6340'];
-  return esc(`--hall:${L.wall};--hallink:${dark?'#f6efe2':'#2a1c10'};--damaskimg:${ps?svgUrl(ps):'none'};--wains:${w[0]};--wains2:${w[1]};--rugc:${L.rug||'#a8322a'};--dr:${SHAPES[L.shape][1]};--dri:${SHAPES[L.shape][1]}`)}
+  const bu=imgUrl(L.bg),ov=`linear-gradient(color-mix(in srgb,${L.wall} ${+L.bgDim||0}%,transparent),color-mix(in srgb,${L.wall} ${+L.bgDim||0}%,transparent))`;
+  const bgcss=bu?(L.bgMode==='tile'?`;background-image:${ov},url("${bu}");background-size:auto,${+L.bgSize||160}px;background-repeat:repeat`:`;background-image:${ov},url("${bu}");background-size:cover;background-position:center;background-attachment:local`):'';
+  return esc(`--hall:${L.wall};--hallink:${dark?'#f6efe2':'#2a1c10'};--damaskimg:${bu?'none':ps?svgUrl(ps):'none'}${bgcss};--wains:${w[0]};--wains2:${w[1]};--rugc:${L.rug||'#a8322a'};--dr:${SHAPES[L.shape][1]};--dri:${SHAPES[L.shape][1]}`)}
 
 /* ---- lobby ---- */
 let lq='';
@@ -679,7 +694,7 @@ function doorStyle(room){const sk=SKINS[room.skin]||SKINS.paper;const custom=roo
 function renderLobby(){
   const v=Object.values(items),ow=v.reduce((t,s)=>t+s.owned.length,0),rd=v.reduce((t,s)=>t+s.read.length,0);
   const h=new Date().getHours(),hi=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
-  const focused=document.activeElement&&document.activeElement.id==='lq',L=lob(),dd=doorDeco(L.doorDeco);
+  const focused=document.activeElement&&document.activeElement.id==='lq',L=lob(),dd=doorDeco(L.doorDeco)+(imgUrl(L.doorImg)?`<div class="dz" style="left:${(100-(+L.doorImgSize||34))/2}%;width:${+L.doorImgSize||34}%;top:4%"><img src="${esc(imgUrl(L.doorImg))}" alt="" style="width:100%;display:block"></div>`:'');
   const doors=rooms().map(room=>{const inR=v.filter(s=>roomOf(s)===room.id),o=inR.reduce((t,s)=>t+s.owned.length,0),r=inR.reduce((t,s)=>t+s.read.length,0);
     const sp=inR.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,6);
     const spines=(sp.length?sp:[null,null,null,null]).map((s,i)=>s?`<i style="height:${38+((s.title.length*7+i*11)%26)}%;background-color:${esc(s.color||'#33414f')};${patBg(s.pattern)}"></i>`:`<i class="ph" style="height:${40+i*6}%"></i>`).join('');
@@ -688,13 +703,13 @@ function renderLobby(){
   let res='';
   if(lq.trim()){const t=lq.trim().toLowerCase();const hits=Object.entries(items).map(([id,s])=>({id,...s})).filter(s=>[s.title,s.author,s.publisher,s.genres].join(' ').toLowerCase().includes(t)).slice(0,30);
     res=`<div class="results"><div class="list" style="padding:0">${hits.length?hits.map(s=>`<button class="row" data-id="${esc(s.id)}">${cover(s)}<div><b${tf(s)}>${esc(s.title)}</b><span class="au">${esc(s.author||'')}</span><span class="tag">${esc((rooms().find(x=>x.id===roomOf(s))||{}).name||'')}</span><p>${esc(blurb(s))}</p></div></button>`).join(''):'<div class="empty" style="padding:28px">Không tìm thấy trong thư viện.</div>'}</div></div>`}
-  $('lobby').innerHTML=`<div class="hall" style="${hallVars(L)}"><div class="hall-top">${hallDeco(L)}<button class="editbtn" data-act="lobbyedit" aria-label="Trang trí sảnh">${ICON.brush}<span>Trang trí sảnh</span></button><div class="sign ${esc(L.sign)}"><small>${esc(L.signTop)}</small><b>${esc(L.signMain)}</b></div>
+  $('lobby').innerHTML=`<div class="hall" style="${hallVars(L)}"><div class="hall-top">${hallDeco(L)}<button class="editbtn" data-act="lobbyedit" aria-label="Trang trí sảnh">${ICON.brush}<span>Trang trí sảnh</span></button><div class="sign ${esc(L.sign)}">${imgUrl(L.logo)?`<img class="logo" src="${esc(imgUrl(L.logo))}" alt="">`:''}${L.logoOnly&&imgUrl(L.logo)?'':`<small>${esc(L.signTop)}</small><b>${esc(L.signMain)}</b>`}</div>
     <p class="greet">${hi}. ${mode==='load'?'Đang mở cửa thư viện…':v.length?'Hôm nay bạn muốn ghé phòng nào?':'Thư viện còn trống, hãy bước vào một phòng và đặt cuốn sách đầu tiên.'}</p>
     <div class="hstats"><span><b>${v.length}</b> đầu sách</span><span><b>${fmt(ow)}</b> cuốn trên kệ</span><span><b>${ow?Math.round(rd/ow*100):0}%</b> đã đọc</span><span><b>${rooms().length}</b> phòng</span><button class="backbtn" data-act="spend" style="text-decoration:underline;color:inherit">Tháng này đã tiêu <b style="margin-left:4px">${vnd(monthSpend(today().slice(0,7)))}</b></button></div>
     <label class="hsearch">${ICON.search}<input id="lq" type="search" placeholder="Tìm trong cả thư viện…" value="${esc(lq)}" aria-label="Tìm trong cả thư viện"></label></div>
     ${res}
     <div class="corridor"><div class="doors">${doors}<button class="door new" data-act="rooms" aria-label="Thêm hoặc sắp xếp phòng"><div class="arch"><div class="inside">+</div></div><div class="plaque" style="background:none;box-shadow:none;color:inherit"><b>Thêm phòng</b><small>Đổi tên, sắp xếp</small></div></button>
-    ${v.length?'':'<div style="grid-column:1/-1;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="ximport">Nhập từ Excel</button><button class="btn ghost" data-act="xtpl">Tải file Excel mẫu</button><button class="btn ghost" data-act="sample">Xem thử với dữ liệu mẫu</button></div>'}</div>${L.hall.includes('rug')?'<div class="rug"></div>':''}<div class="wainscot"${L.wains==='none'?' hidden':''}></div></div></div>`;
+    ${v.length?'':'<div style="grid-column:1/-1;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="ximport">Nhập từ Excel</button><button class="btn ghost" data-act="xtpl">Tải file Excel mẫu</button><button class="btn ghost" data-act="sample">Xem thử với dữ liệu mẫu</button></div>'}</div>${L.hall.includes('rug')?'<div class="rug"></div>':''}<div class="wainscot"${L.wains==='none'?' hidden':''}></div>${L.stickers.map((k,i)=>imgUrl(k.img)?`<img class="stk" data-stk="${i}" src="${esc(imgUrl(k.img))}" alt="" draggable="false" style="left:${+k.x||0}%;top:${+k.y||0}%;width:${+k.w||120}px;transform:translate(-50%,-50%) rotate(${+k.r||0}deg)${k.f?' scaleX(-1)':''}">`:'').join('')}</div></div>`;
   if(focused){const i=$('lq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 function setRoute(r){const nr=rooms().some(x=>x.id===r)?r:'lobby';if(nr===route)return;route=nr;page=0;searching=false;q='';heroId=null;closeMenu();applySkin();render();window.scrollTo(0,0);
@@ -710,7 +725,7 @@ let le=null,leT=null;
 function openLobbyEdit(){le={tab:'presets',undo:JSON.stringify(prefs.lobby||{})};drawLobbyEdit();$('ldlg').hidden=false;document.body.classList.add('editing')}
 function setLob(patch){prefs.lobby={...lob(),...patch};renderLobby();drawLobbyEdit();clearTimeout(leT);leT=setTimeout(()=>savePrefs(),500)}
 function drawLobbyEdit(){if(!le)return;const L=lob(),T=le.tab;
-  const tabs=[['presets','Mẫu'],['wall','Nền sảnh'],['sign','Biển hiệu'],['doors','Cửa'],['decor','Trang trí']];
+  const tabs=[['presets','Mẫu'],['mine','Của bạn'],['wall','Nền sảnh'],['sign','Biển hiệu'],['doors','Cửa'],['decor','Trang trí']];
   const swatches=(list,cur,key)=>`<div class="sw">${list.map(c=>`<button data-lset="${key}" data-val="${c}" style="background:${c}" aria-pressed="${cur===c}" aria-label="${c}"></button>`).join('')}<input type="color" data-lcolor="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#8b5e3c'}" aria-label="Chọn màu bất kỳ"></div>`;
   let b='';
   if(T==='presets')b=`<h4>Chọn một mẫu có sẵn</h4><div class="presets">${Object.entries(LPRESETS).map(([k,p])=>{const x=p.set,dc=x.doorMode==='one'?x.doorColor:'#8b5e3c',ps=(HALL_PATS[x.pat]||HALL_PATS.none).svg(x.patc||(lum(x.wall)<.5?'rgba(255,255,255,.15)':'rgba(110,76,40,.18)'));
@@ -727,18 +742,56 @@ function drawLobbyEdit(){if(!le)return;const L=lob(),T=le.tab;
     <h4>Màu khung cửa</h4><div class="sw"><button data-lset="frameColor" data-val="" aria-pressed="${!L.frameColor}" style="background:linear-gradient(135deg,#8b5e3c 50%,#c9a24a 50%)" aria-label="Theo phòng" title="Theo phòng"></button>${DOOR_SW.map(c=>`<button data-lset="frameColor" data-val="${c}" style="background:${c}" aria-pressed="${L.frameColor===c}" aria-label="${c}"></button>`).join('')}<input type="color" data-lcolor="frameColor" value="${L.frameColor||'#c9a24a'}" aria-label="Chọn màu khung"></div>
     <h4>Trang trí trên cửa</h4><div class="chips2">${Object.entries(DDECO).map(([k,n])=>`<button data-lset="doorDeco" data-val="${k}" aria-pressed="${L.doorDeco===k}">${n}</button>`).join('')}</div>
     <h4>Màu riêng từng cửa</h4>${rooms().map(r=>`<div class="drow"><span>${esc(r.name)}</span><span class="sw"><input type="color" data-dcolor="${esc(r.id)}" value="${L.doorColors[r.id]||(L.doorMode==='one'?L.doorColor:((SKINS[r.skin]||SKINS.paper).wood[1]))}" aria-label="Màu cửa ${esc(r.name)}">${L.doorColors[r.id]?`<button class="btn ghost small" data-dreset="${esc(r.id)}" style="width:auto;height:auto">Bỏ</button>`:''}</span></div>`).join('')}`;
+  if(T==='mine'){const th=o=>imgUrl(o)?`<img class="upthumb" src="${esc(imgUrl(o))}" alt="">`:'<span class="upthumb" style="display:grid;place-items:center;color:var(--mute);font-size:22px">+</span>';
+    b=`<p class="hint" style="margin-top:0">Tải lên hình bạn tự thiết kế. PNG nền trong suốt hợp nhất với đồ trang trí; JPG hợp với ảnh nền.</p>
+    <h4>Ảnh nền sảnh</h4><div class="uprow">${th(L.bg)}<div class="upbtns"><button class="btn ghost small" data-up="bg">${L.bg?'Đổi ảnh':'Tải ảnh lên'}</button>${L.bg?'<button class="btn ghost small" data-uprm="bg">Bỏ</button>':''}</div><span></span></div>
+    ${L.bg?`<div class="chips2" style="margin-top:8px"><button data-lset="bgMode" data-val="cover" aria-pressed="${L.bgMode==='cover'}">Phủ kín sảnh</button><button data-lset="bgMode" data-val="tile" aria-pressed="${L.bgMode==='tile'}">Lặp lại thành hoạ tiết</button></div>
+    ${L.bgMode==='tile'?`<label class="rng"><span>Cỡ hoạ tiết</span><input type="range" min="30" max="400" step="10" data-lnum="bgSize" value="${+L.bgSize||160}"><b>${+L.bgSize||160}px</b></label>`:''}
+    <label class="rng"><span>Làm nhạt ảnh</span><input type="range" min="0" max="85" step="5" data-lnum="bgDim" value="${+L.bgDim||0}"><b>${+L.bgDim||0}%</b></label><p class="hint">Làm nhạt bằng màu nền sảnh để chữ dễ đọc hơn.</p>`:''}
+    <h4>Logo trên biển hiệu</h4><div class="uprow">${th(L.logo)}<div class="upbtns"><button class="btn ghost small" data-up="logo">${L.logo?'Đổi logo':'Tải logo lên'}</button>${L.logo?'<button class="btn ghost small" data-uprm="logo">Bỏ</button>':''}</div><span></span></div>
+    ${L.logo?`<label class="ck" style="margin-top:6px"><input type="checkbox" data-lchk="logoOnly"${L.logoOnly?' checked':''}>Chỉ hiện logo, ẩn chữ</label>`:''}
+    <h4>Hình trang trí trên cửa</h4><div class="uprow">${th(L.doorImg)}<div class="upbtns"><button class="btn ghost small" data-up="doorImg">${L.doorImg?'Đổi hình':'Tải hình lên'}</button>${L.doorImg?'<button class="btn ghost small" data-uprm="doorImg">Bỏ</button>':''}</div><span></span></div>
+    ${L.doorImg?`<label class="rng"><span>Cỡ</span><input type="range" min="12" max="90" step="2" data-lnum="doorImgSize" value="${+L.doorImgSize||34}"><b>${+L.doorImgSize||34}%</b></label><p class="hint">Hình gắn lên đầu mọi cửa, cùng với kiểu trang trí cửa có sẵn (có thể chọn "Không" ở tab Cửa).</p>`:''}
+    <h4>Đồ trang trí của bạn (${L.stickers.length})</h4><p class="hint" style="margin-top:0">Kéo hình trên sảnh để đặt vào chỗ bạn muốn.</p>
+    ${L.stickers.map((k,i)=>`<div class="uprow">${th(k.img)}<div><label class="rng" style="margin:0"><span>Cỡ</span><input type="range" min="30" max="520" step="5" data-stkw="${i}" value="${+k.w||120}"><b>${+k.w||120}</b></label><label class="rng"><span>Xoay</span><input type="range" min="-180" max="180" step="5" data-stkr="${i}" value="${+k.r||0}"><b>${+k.r||0}°</b></label></div><div class="upbtns" style="flex-direction:column"><button class="btn ghost small" data-stkf="${i}" title="Lật ngang">⇋</button><button class="btn ghost small" data-stkdel="${i}" aria-label="Xoá">✕</button></div></div>`).join('')}
+    <div style="margin-top:10px"><button class="btn" data-up="sticker">+ Thêm hình trang trí</button></div>`}
   if(T==='decor')b=`<h4>Đồ trang trí sảnh (chọn nhiều)</h4><div class="chips2">${Object.entries(HDECO).map(([k,n])=>`<button data-hdeco="${k}" aria-pressed="${L.hall.includes(k)}">${n}</button>`).join('')}</div>
     ${L.hall.includes('rug')?`<h4>Màu thảm</h4>${swatches(['#a8322a','#1f4e8c','#2e6b2f','#6b3fa0','#e2b64b','#33414f'],L.rug,'rug')}`:''}
     <h4>Trang trí trên cửa</h4><div class="chips2">${Object.entries(DDECO).map(([k,n])=>`<button data-lset="doorDeco" data-val="${k}" aria-pressed="${L.doorDeco===k}">${n}</button>`).join('')}</div>`;
   $('ldlg').innerHTML=`<div class="lh"><b>Trang trí sảnh</b><button class="btn small" data-le="done">Xong</button></div><div class="ltabs">${tabs.map(([k,n])=>`<button data-letab="${k}" aria-pressed="${T===k}">${n}</button>`).join('')}</div><div class="lbody">${b}</div>
     <div class="lfoot"><button class="btn ghost small" data-le="undo">Hoàn tác</button><button class="btn ghost small" data-le="reset">Về mặc định</button></div>`;
 }
+let upTarget=null;
+async function upImage(f,kind){const svg=f.type==='image/svg+xml';if(svg&&f.size>300000)throw{code:'too_large'};
+  const max=kind==='bg'?1800:kind==='logo'?600:kind==='sticker'?700:500,alpha=kind!=='bg';
+  if(assets){let blob=f;if(!svg){const c=await shrink(f,max);blob=await new Promise(ok=>c.toBlob(ok,alpha?'image/png':'image/jpeg',.86))}const res=await assets.upload(blob);return{a:res.id}}
+  if(svg){return{d:await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(f)})}}
+  const c=await shrink(f,kind==='bg'?1000:kind==='sticker'?420:360);let du=c.toDataURL(alpha?'image/webp':'image/jpeg',.82);if(alpha&&!du.startsWith('data:image/webp'))du=c.toDataURL('image/png');return{d:du}}
+$('lfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||!upTarget)return;const kind=upTarget;upTarget=null;toast('Đang tải hình lên…');
+  try{const o=await upImage(f,kind);const L=lob();
+    if(kind==='sticker'){const n=L.stickers.length;setLob({stickers:[...L.stickers,{img:o,x:20+(n*17)%60,y:12+(n*11)%30,w:140,r:0}]});toast('Đã thêm. Kéo hình trên sảnh để đặt vị trí.')}
+    else{setLob({[kind]:o});toast('Đã cập nhật hình.')}}
+  catch(err){toast(err&&err.code==='too_large'?'Hình quá lớn, hãy chọn file nhỏ hơn.':'Không tải được hình ('+((err&&err.code)||'lỗi')+').')}};
+$('ldlg').addEventListener('input',e=>{const t=e.target;if(!le)return;const L=lob();
+  if(t.dataset.lnum){prefs.lobby={...L,[t.dataset.lnum]:+t.value};renderLobby();t.nextElementSibling.textContent=t.value+(t.dataset.lnum==='bgSize'?'px':'%');clearTimeout(leT);leT=setTimeout(()=>savePrefs(),600);return}
+  if(t.dataset.stkw||t.dataset.stkr){const i=+(t.dataset.stkw||t.dataset.stkr),st=L.stickers.map(x=>({...x}));if(t.dataset.stkw){st[i].w=+t.value;t.nextElementSibling.textContent=t.value}else{st[i].r=+t.value;t.nextElementSibling.textContent=t.value+'°'}prefs.lobby={...L,stickers:st};renderLobby();clearTimeout(leT);leT=setTimeout(()=>savePrefs(),600)}});
+$('ldlg').addEventListener('change',e=>{const t=e.target;if(t.dataset.lchk&&le){setLob({[t.dataset.lchk]:t.checked})}});
+/* drag stickers on the hall while editing */
+let drag=null;
+document.addEventListener('pointerdown',e=>{const el=e.target.closest&&e.target.closest('.stk');if(!el||!le)return;e.preventDefault();const hall=el.closest('.hall'),rc=hall.getBoundingClientRect();
+  document.querySelectorAll('.stk.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');drag={el,i:+el.dataset.stk,rc};try{el.setPointerCapture(e.pointerId)}catch(x){}});
+document.addEventListener('pointermove',e=>{if(!drag)return;const {rc,el}=drag,x=Math.max(0,Math.min(100,(e.clientX-rc.left)/rc.width*100)),y=Math.max(0,Math.min(100,(e.clientY-rc.top)/rc.height*100));el.style.left=x+'%';el.style.top=y+'%';drag.x=x;drag.y=y});
+document.addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;if(d.x==null)return;const L=lob(),st=L.stickers.map(x=>({...x}));if(st[d.i]){st[d.i].x=Math.round(d.x*10)/10;st[d.i].y=Math.round(d.y*10)/10;prefs.lobby={...L,stickers:st};clearTimeout(leT);leT=setTimeout(()=>savePrefs(),300)}});
 $('ldlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!le)return;const L=lob();
+  if(b.dataset.up){upTarget=b.dataset.up;$('lfile').click();return}
+  if(b.dataset.uprm){setLob({[b.dataset.uprm]:null});return}
+  if(b.dataset.stkdel){const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({stickers:L.stickers.filter((x,i)=>i!==+b.dataset.stkdel)});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
+  if(b.dataset.stkf){const st=L.stickers.map(x=>({...x}));st[+b.dataset.stkf].f=!st[+b.dataset.stkf].f;const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({stickers:st});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
   if(b.dataset.letab){const st=$('ldlg').querySelector('.lbody');le.tab=b.dataset.letab;drawLobbyEdit();return}
   if(b.dataset.le==='done'){$('ldlg').hidden=true;le=null;document.body.classList.remove('editing');clearTimeout(leT);savePrefs();return}
   if(b.dataset.le==='undo'){try{prefs.lobby=JSON.parse(le.undo)}catch(x){}setLob({});return}
   if(b.dataset.le==='reset'){prefs.lobby={};setLob({});return}
-  if(b.dataset.preset){const keep={signTop:L.signTop,signMain:L.signMain};prefs.lobby={...LOBBY_DEF,...LPRESETS[b.dataset.preset].set,...keep};setLob({});toast('Đã áp dụng mẫu '+LPRESETS[b.dataset.preset].name);return}
+  if(b.dataset.preset){const keep={signTop:L.signTop,signMain:L.signMain,logo:L.logo,logoOnly:L.logoOnly,stickers:L.stickers,doorImg:L.doorImg,doorImgSize:L.doorImgSize};prefs.lobby={...LOBBY_DEF,...LPRESETS[b.dataset.preset].set,...keep};setLob({});toast('Đã áp dụng mẫu '+LPRESETS[b.dataset.preset].name);return}
   if(b.dataset.lset){const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({[b.dataset.lset]:b.dataset.val});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
   if(b.dataset.hdeco){const h=new Set(L.hall);h.has(b.dataset.hdeco)?h.delete(b.dataset.hdeco):h.add(b.dataset.hdeco);const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({hall:[...h]});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
   if(b.dataset.dreset){const dc={...L.doorColors};delete dc[b.dataset.dreset];const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({doorColors:dc});$('ldlg').querySelector('.lbody').scrollTop=sc;return}});
@@ -1101,7 +1154,7 @@ let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(!ed
 
 /* ---- theme picker ---- */
 let prefsDoc=null;
-async function savePrefs(){applySkin();render();try{localStorage.setItem('solra_prefs',JSON.stringify(prefs))}catch(e){}
+async function savePrefs(){applySkin();render();try{localStorage.setItem('solra_prefs',JSON.stringify(prefs))}catch(e){if(!prefsDoc)toast('Bộ nhớ app đã đầy, hãy dùng hình nhỏ hơn hoặc xoá bớt hình.')}
   if(prefsDoc){try{await prefsDoc.set(prefs)}catch(e){toast('Không lưu được giao diện ('+(e.code||'lỗi')+').')}}}
 function openSkins(){
   const room=curRoom();if(!room)return;const custom=room.wall||room.wallData;
