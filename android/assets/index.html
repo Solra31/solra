@@ -295,6 +295,19 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 .drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--soft);font-size:14px}
 .lbody input[type=text]{width:100%}
 @media(max-width:600px){#ldlg{top:auto;left:0;width:100%;height:58vh;border-left:0;border-top:2px solid var(--line);border-radius:14px 14px 0 0}.editbtn span{display:none}}
+#idlg[hidden]{display:none}
+#idlg{position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}
+#idlg .card{width:min(980px,100%)}
+.itab{width:100%;border-collapse:collapse;font-size:13.5px}
+.itab th,.itab td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--soft);vertical-align:top}
+.itab th{font-size:12px;color:var(--mute);font-weight:700;white-space:nowrap}
+.itab td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st{display:inline-block;font:800 11px/1 "Be Vietnam Pro",sans-serif;padding:4px 7px;border-radius:10px;white-space:nowrap}
+.st.new{background:#dff3e4;color:#1d7a3a}.st.upd{background:#fff1cf;color:#8a5a00}.st.err{background:#fde2e0;color:#b3261e}.st.skip{background:var(--soft);color:var(--mute)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+.stepc{border:1.5px solid var(--line);border-radius:8px;padding:12px}
+.stepc b{display:block;font-size:15px;margin-bottom:4px}
+.stepc .btn{margin-top:8px}
 .show-s{display:none}
 @media(max-width:600px){.hero .blurb{-webkit-line-clamp:3;font-size:14px}.meta{text-align:left}.hero h1{font-size:22px}.au{font-size:15px}.stars{font-size:16px}.tabs button{font-size:11.5px;padding:0 3px}.tabs button:first-child,.tabs .ic{flex:0 0 42px}.form{grid-template-columns:minmax(0,1fr)}.dtop{grid-template-columns:96px minmax(0,1fr)}.pager .pg{min-width:70px;font-size:13px}.pager button{min-width:40px}.hide-s{display:none}.show-s{display:inline}}
 </style>
@@ -328,6 +341,8 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 <div id="ldlg" hidden></div>
 <input type="file" id="wfile" accept="image/*" hidden>
 <input type="file" id="bfile" accept="application/json,.json" hidden>
+<input type="file" id="xfile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
+<div id="idlg" hidden></div>
 
 <script>
 {
@@ -421,6 +436,9 @@ const FONTS={
 const SIZES={s:.8,m:1,l:1.22};
 const fontLoaded={};
 function ensureFont(k){const f=FONTS[k];if(!f||!f.q||fontLoaded[k])return;fontLoaded[k]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.q+'&display=swap';document.head.appendChild(l)}
+function ff(k,extra){const f=FONTS[k];if(!f||k==='base'&&!extra)return '';ensureFont(k);return ` style="${esc(`font-family:${f.fam};font-weight:${f.w};font-style:normal;${extra||''}`)}"`}
+const af=s=>s.afont&&s.afont!=='lora'?ff(s.afont):s.afont==='lora'?` style="font-family:Lora,serif;font-style:italic"`:'';
+const pf=s=>s.pfont?ff(s.pfont):'';
 function tf(s,base){const f=FONTS[s.font]||FONTS.base;ensureFont(s.font);const sc=SIZES[s.fsize]||1;
   return ` style="${esc(`font-family:${f.fam};font-weight:${f.w};${s.caps?'text-transform:uppercase;':''}${base?`font-size:calc(${base}*${sc})`:''}`)}"`}
 let prefs={skin:'paper',wall:''};
@@ -485,14 +503,14 @@ let tab=pref('tab','all'),view=pref('view','grid'),sort=pref('sort','upd'),page=
 if(!TABS.some(t=>t[0]===tab))tab='all';if(!VIEWS.includes(view))view='grid';
 
 function norm(d){const t=Math.max(0,parseInt(d.total)||0);const owned=[...new Set((d.owned||[]).map(Number))].filter(n=>n>=1&&n<=t).sort((a,b)=>a-b);const read=[...new Set((d.read||[]).map(Number))].filter(n=>owned.includes(n)).sort((a,b)=>a-b);
-  const buys={};const src=d.buys&&typeof d.buys==='object'?d.buys:{};for(const v of owned){const b=src[v];if(b&&typeof b==='object')buys[v]={p:Math.max(0,+b.p||0),d:/^\d{4}-\d{2}-\d{2}$/.test(b.d||'')?b.d:''}}
+  const buys={};const src=d.buys&&typeof d.buys==='object'?d.buys:{};for(const v of owned){const b=src[v];if(b&&typeof b==='object'){const dd=/^\d{4}-\d{2}-\d{2}$/.test(b.d||'')?b.d:'';buys[v]={p:Math.max(0,+b.p||0),d:dd};if(!dd&&b.u)buys[v].u=true}}
   return{...d,total:t,owned,read,buys,rating:Math.max(0,Math.min(5,+d.rating||0))}}
 const today=()=>{const x=new Date();return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const paidOf=(s,v)=>{const b=s.buys&&s.buys[v];return b?b.p:(+s.price||0)};
 const spentOf=s=>s.owned.reduce((t,v)=>t+paidOf(s,v),0);
 const listOf=s=>s.owned.length*(+s.price||0);
 const vnd=n=>fmt(Math.round(n))+'đ';
-function purchases(){const out=[];for(const [id,s] of Object.entries(items))for(const v of s.owned){const b=s.buys&&s.buys[v];out.push({id,s,v,p:b?b.p:(+s.price||0),list:+s.price||0,d:b?b.d:'',rec:!!b})}return out}
+function purchases(){const out=[];for(const [id,s] of Object.entries(items))for(const v of s.owned){const b=s.buys&&s.buys[v];out.push({id,s,v,p:b?b.p:(+s.price||0),list:+s.price||0,d:b?b.d:'',u:!!(b&&b.u),rec:!!b})}return out}
 const isFull=s=>s.total>0&&s.owned.length===s.total;
 const isWant=s=>!s.owned.length;
 const statusText=s=>isWant(s)?'Muốn mua':isFull(s)?(s.ongoing?'Đủ, đang ra tiếp':'Đủ bộ'):'Đang sưu tầm';
@@ -511,7 +529,7 @@ function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTime
 /* ---- pieces ---- */
 function cover(s,opt={}){
   const src=coverSrc(s),want=isWant(s);
-  const inner=src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<div class="gen" style="background-color:${esc(s.color||'#33414f')};${patBg(s.pattern)}"><span class="k">${esc(KINDS[kindOf(s)].name.toUpperCase())}</span><b${tf(s,'12.5cqw')}>${esc(s.title)}</b><em>${esc(s.author||'')}</em></div>`;
+  const inner=src?`<img src="${esc(src)}" alt="" loading="lazy">`:`<div class="gen" style="background-color:${esc(s.color||'#33414f')};${patBg(s.pattern)}"><span class="k">${esc(KINDS[kindOf(s)].name.toUpperCase())}</span><b${tf(s,'12.5cqw')}>${esc(s.title)}</b><em${af(s)}>${esc(s.author||'')}</em></div>`;
   return `<div class="cv${want?' want':''}">${inner}${opt.badge&&s.total>1&&!want?`<span class="badge">×${s.owned.length}</span>`:''}${opt.badge&&s.owned.length&&s.read.length===s.total?`<span class="done">${ICON.check}</span>`:''}${opt.badge&&want?'<span class="ribbon">Muốn mua</span>':''}</div>`;
 }
 const stars=n=>'★★★★★'.slice(0,n)+'☆☆☆☆☆'.slice(0,5-n);
@@ -540,8 +558,8 @@ function renderHero(){
   const p=s.owned.length?Math.round(s.read.length/s.owned.length*100):0;
   $('heroBox').innerHTML=`<button class="hero" data-id="${esc(s.id)}" aria-label="Mở ${esc(s.title)}">${cover(s)}<div>
     <div class="stars" aria-label="${s.rating} trên 5 sao">${stars(s.rating)}</div>
-    <h1${tf(s)}>${esc(s.title)}</h1><div class="au">${esc(s.author||'Chưa rõ tác giả')}</div>
-    <div class="meta">${esc(s.publisher||KINDS[kindOf(s)].name)} / ${s.owned.length} ${unit(s)}</div>
+    <h1${tf(s)}>${esc(s.title)}</h1><div class="au"${af(s)}>${esc(s.author||'Chưa rõ tác giả')}</div>
+    <div class="meta"><span${pf(s)}>${esc(s.publisher||KINDS[kindOf(s)].name)}</span> / ${s.owned.length} ${unit(s)}</div>
     <p class="blurb">${esc(blurb(s))}</p>
     <div class="tags"><span class="tag">${KINDS[kindOf(s)].name}</span>${String(s.genres||'').split(',').map(g=>g.trim()).filter(Boolean).slice(0,3).map(g=>`<span class="tag">${esc(g)}</span>`).join('')}<span class="tag hide-s">${statusText(s)}</span></div>
     <div class="pbar"><span>${p}%</span><span class="track"><i style="width:${p}%"></i></span><span>đọc ${s.read.length}/${s.owned.length}</span></div>
@@ -562,7 +580,7 @@ function renderShelf(){
   const pp=perPage(),pages=Math.ceil(a.length/pp);page=Math.max(0,Math.min(page,pages-1));
   const sl=a.slice(page*pp,page*pp+pp);
   if(view==='grid')box.innerHTML=`<div class="grid" style="--cols:${cols()}">${sl.map(s=>`<button class="it" data-id="${esc(s.id)}">${cover(s,{badge:1})}<div class="cap">${esc(s.title)}</div></button>`).join('')}</div>`;
-  else if(view==='list')box.innerHTML=`<div class="list">${sl.map(s=>{const p=s.total?Math.round(s.owned.length/s.total*100):0;return `<button class="row" data-id="${esc(s.id)}">${cover(s)}<div><b${tf(s)}>${esc(s.title)}</b><span class="au">${esc(s.author||'')}</span><p>${esc(blurb(s))}</p><div class="pbar"><span class="track"><i style="width:${p}%"></i></span><span>${s.owned.length}/${s.total} ${unit(s)} · đọc ${s.read.length}</span></div></div></button>`}).join('')}</div>`;
+  else if(view==='list')box.innerHTML=`<div class="list">${sl.map(s=>{const p=s.total?Math.round(s.owned.length/s.total*100):0;return `<button class="row" data-id="${esc(s.id)}">${cover(s)}<div><b${tf(s)}>${esc(s.title)}</b><span class="au"${af(s)}>${esc(s.author||'')}</span><p>${esc(blurb(s))}</p><div class="pbar"><span class="track"><i style="width:${p}%"></i></span><span>${s.owned.length}/${s.total} ${unit(s)} · đọc ${s.read.length}</span></div></div></button>`}).join('')}</div>`;
   else box.innerHTML=`<div class="spines">${sl.map((s,i)=>{
     const orn=(i%5===2||i===sl.length-1)?`<span class="orn" aria-hidden="true">${ornFor(SKINS[(curRoom()||{}).skin]?curRoom().skin:'paper',Math.floor(i/5)+(i===sl.length-1&&i%5!==2?1:0))}</span>`:'';
     return spine(s,i)+orn}).join('')}</div>`;
@@ -676,7 +694,7 @@ function renderLobby(){
     <label class="hsearch">${ICON.search}<input id="lq" type="search" placeholder="Tìm trong cả thư viện…" value="${esc(lq)}" aria-label="Tìm trong cả thư viện"></label></div>
     ${res}
     <div class="corridor"><div class="doors">${doors}<button class="door new" data-act="rooms" aria-label="Thêm hoặc sắp xếp phòng"><div class="arch"><div class="inside">+</div></div><div class="plaque" style="background:none;box-shadow:none;color:inherit"><b>Thêm phòng</b><small>Đổi tên, sắp xếp</small></div></button>
-    ${v.length?'':'<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" data-act="sample">Xem thử với dữ liệu mẫu</button></div>'}</div>${L.hall.includes('rug')?'<div class="rug"></div>':''}<div class="wainscot"${L.wains==='none'?' hidden':''}></div></div></div>`;
+    ${v.length?'':'<div style="grid-column:1/-1;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn" data-act="ximport">Nhập từ Excel</button><button class="btn ghost" data-act="xtpl">Tải file Excel mẫu</button><button class="btn ghost" data-act="sample">Xem thử với dữ liệu mẫu</button></div>'}</div>${L.hall.includes('rug')?'<div class="rug"></div>':''}<div class="wainscot"${L.wains==='none'?' hidden':''}></div></div></div>`;
   if(focused){const i=$('lq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 function setRoute(r){const nr=rooms().some(x=>x.id===r)?r:'lobby';if(nr===route)return;route=nr;page=0;searching=false;q='';heroId=null;closeMenu();applySkin();render();window.scrollTo(0,0);
@@ -775,7 +793,7 @@ function drawSpend(){
   const all=purchases(),ym=sp.ym,inM=all.filter(x=>x.d.startsWith(ym)).sort((a,b)=>b.d.localeCompare(a.d)||a.s.title.localeCompare(b.s.title,'vi'));
   const tot=inM.reduce((t,x)=>t+x.p,0),lst=inM.reduce((t,x)=>t+x.list,0),prev=monthSpend(ymAdd(ym,-1));
   const months=[...Array(12)].map((_,i)=>ymAdd(ym,i-11)),vals=months.map(monthSpend),mx=Math.max(1,...vals);
-  const avg12=vals.reduce((t,x)=>t+x,0)/12,bud=+prefs.budget||0,undated=all.filter(x=>!x.d).length;
+  const avg12=vals.reduce((t,x)=>t+x,0)/12,bud=+prefs.budget||0,undated=all.filter(x=>!x.d&&!x.u).length,forgot=all.filter(x=>x.u);
   const byRoom={};inM.forEach(x=>{const r=(rooms().find(q=>q.id===roomOf(x.s))||{}).name||'Khác';byRoom[r]=(byRoom[r]||0)+x.p});
   const rb=Object.entries(byRoom).sort((a,b)=>b[1]-a[1]);
   const [Y,M]=ym.split('-');const short=v=>v>=1e6?(v/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+'tr':v?Math.round(v/1000)+'k':'';
@@ -796,7 +814,8 @@ function drawSpend(){
    <div class="mlabels">${months.map(m=>`<span>T${+m.slice(5)}</span>`).join('')}</div>
    <div class="sgrid"><div><b>Đã mua trong tháng ${+M}</b><div class="plist">${inM.length?inM.map(x=>`<button class="prow" data-open="${esc(x.id)}" data-vol="${x.v}"><span class="dt">${x.d.slice(8)}/${x.d.slice(5,7)}</span><span class="nm"><b>${esc(x.s.title)}</b> · ${unit(x.s)} ${x.v}</span><span class="pr">${vnd(x.p)}${x.p<x.list?`<s>${vnd(x.list)}</s>`:''}</span></button>`).join(''):'<div class="hint" style="padding:16px 0">Tháng này chưa ghi khoản mua nào. Khi đánh dấu một tập là "đã có", app tự ghi ngày hôm nay và giá bìa, bạn sửa lại số tiền thực trả.</div>'}</div></div>
     <div><b>Theo phòng</b><div style="margin-top:8px">${rb.length?rb.map(([n,v])=>`<div class="rbar"><span>${esc(n)}</span><b>${vnd(v)}</b><span class="track"><i style="width:${v/tot*100}%"></i></span></div>`).join(''):'<div class="hint">–</div>'}</div>
-    ${undated?`<p class="hint" style="margin-top:14px">${undated} tập/cuốn chưa có ngày mua (thêm từ trước, hoặc bấm "Có tất cả") nên không tính vào tháng nào. Mở từng bộ, bấm vào tập để ghi ngày.</p>`:''}</div></div></div>`;
+    ${forgot.length?`<p class="hint" style="margin-top:14px">${forgot.length} tập/cuốn đánh dấu quên ngày mua (${vnd(forgot.reduce((t,x)=>t+x.p,0))}): vẫn tính vào tổng đã chi, không tính vào tháng nào.</p>`:''}
+    ${undated?`<p class="hint" style="margin-top:8px"><button class="btn ghost small" data-s="forgetall" style="margin-bottom:6px">Đánh dấu ${undated} tập chưa ghi là "quên ngày mua"</button><br>${undated} tập/cuốn chưa có ngày mua (thêm từ trước, hoặc bấm "Có tất cả") nên không tính vào tháng nào. Mở từng bộ, bấm vào tập để ghi ngày.</p>`:''}</div></div></div>`;
 }
 $('sdlg').addEventListener('click',e=>{if(e.target.id==='sdlg'){$('sdlg').hidden=true;return}const b=e.target.closest('button');if(!b)return;
   if(b.dataset.s==='close')$('sdlg').hidden=true;
@@ -804,8 +823,94 @@ $('sdlg').addEventListener('click',e=>{if(e.target.id==='sdlg'){$('sdlg').hidden
   if(b.dataset.s==='next'){sp.ym=ymAdd(sp.ym,1);drawSpend()}
   if(b.dataset.s==='now'){sp.ym=today().slice(0,7);drawSpend()}
   if(b.dataset.ym){sp.ym=b.dataset.ym;drawSpend()}
+  if(b.dataset.s==='forgetall'){let n=0;for(const [id,s] of Object.entries(items)){let ch=false;const nb={...s.buys};for(const v of s.owned){const c=nb[v];if(!c||(!c.d&&!c.u)){nb[v]={p:c?c.p:(+s.price||0),d:'',u:true};ch=true;n++}}if(ch)save(id,{...s,buys:nb})}toast(`Đã đánh dấu quên ngày mua cho ${n} tập/cuốn.`);setTimeout(drawSpend,100)}
   if(b.dataset.open){$('sdlg').hidden=true;open(b.dataset.open);ed.sel=+b.dataset.vol;drawDlg()}});
 $('sdlg').addEventListener('change',e=>{if(e.target.id==='s_bud'){prefs.budget=Math.max(0,+e.target.value||0);savePrefs();drawSpend()}});
+
+/* ---- Excel import ---- */
+const COLS=[
+ ['title','Tên sách/truyện *','Thám tử lừng danh Conan','Bắt buộc.'],
+ ['kind','Loại','Manga','Manga hoặc Sách. Để trống = Manga nếu ở phòng Truyện tranh, còn lại là Sách.'],
+ ['room','Phòng','Phòng Truyện tranh','Tên phòng trong thư viện (có thể bỏ chữ "Phòng"). Để trống = tự xếp theo thể loại.'],
+ ['author','Tác giả','Aoyama Gosho',''],
+ ['publisher','Nhà xuất bản','NXB Kim Đồng',''],
+ ['genres','Thể loại','Trinh thám, Hài hước','Cách nhau bằng dấu phẩy.'],
+ ['total','Tổng số tập','104','Số tập/cuốn đã phát hành. Sách lẻ ghi 1.'],
+ ['ongoing','Đang ra tiếp','Có','Có hoặc Không.'],
+ ['owned','Các tập đã có','1-60, 70-104','Ví dụ: 1-10, 12, 15-20. Ghi "tất cả" nếu có đủ. Để trống = chưa có (muốn mua).'],
+ ['read','Các tập đã đọc','1-55','Cùng cách ghi như cột trên.'],
+ ['price','Giá bìa (đ)','25000','Giá in trên bìa mỗi tập.'],
+ ['paid','Giá mua mỗi tập (đ)','21000','Số tiền thực trả mỗi tập (sau giảm giá). Để trống = bằng giá bìa.'],
+ ['date','Ngày mua','15/11/2026','dd/mm/yyyy. Để trống = quên ngày mua.'],
+ ['rating','Đánh giá (0-5)','4',''],
+ ['note','Ghi chú','Mua ở hội sách','']
+];
+const nrm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const HEAD_ALIASES={title:['ten sach truyen','ten','ten sach','ten truyen','title','tieu de'],kind:['loai','kind','phan muc'],room:['phong','room'],author:['tac gia','author'],publisher:['nha xuat ban','nxb','publisher'],genres:['the loai','genres','genre'],total:['tong so tap','tong so','so tap','tong','total'],ongoing:['dang ra tiep','dang ra','ongoing'],owned:['cac tap da co','tap da co','da co','owned'],read:['cac tap da doc','tap da doc','da doc','read'],price:['gia bia d','gia bia','gia','price'],paid:['gia mua moi tap d','gia mua moi tap','gia mua','da tra','paid'],date:['ngay mua','date'],rating:['danh gia 0 5','danh gia','rating','sao'],note:['ghi chu','note']};
+function mapHeads(row){const m={};row.forEach((h,i)=>{const k=nrm(h);for(const [f,al] of Object.entries(HEAD_ALIASES))if(m[f]==null&&al.includes(k)){m[f]=i;break}});return m}
+function parseVols(v,total){const t=nrm(v);if(!t)return[];if(/^(tat ca|all|du|du bo|full)$/.test(t))return total&&total<2000?r(1,total):[];const out=new Set();
+  for(const part of String(v).split(/[,;]+/)){const m=part.trim().match(/^(\d+)\s*[-–—~]\s*(\d+)$/);if(m){const a=+m[1],b=+m[2];for(let i=Math.min(a,b);i<=Math.max(a,b)&&i<=2000;i++)out.add(i)}else if(/^\d+$/.test(part.trim()))out.add(+part.trim())}
+  return [...out].filter(n=>n>=1&&(!total||n<=total)).sort((a,b)=>a-b)}
+function parseMoney(v){if(typeof v==='number')return v;const t=String(v??'').replace(/[^0-9.,]/g,'');if(!t)return null;const d=t.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.');const n=parseFloat(d);if(!isFinite(n))return null;return /k$/i.test(String(v).trim())?n*1000:n}
+function parseDate(v){if(v==null||v==='')return '';if(v instanceof Date&&!isNaN(v))return `${v.getFullYear()}-${String(v.getMonth()+1).padStart(2,'0')}-${String(v.getDate()).padStart(2,'0')}`;
+  if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*86400000));return `${d.getUTCFullYear()}-${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')}`}
+  const t=String(v).trim();let m=t.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=2000;const mo=+m[2],da=+m[1];if(mo>=1&&mo<=12&&da>=1&&da<=31)return `${y}-${String(mo).padStart(2,'0')}-${String(da).padStart(2,'0')}`}
+  m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${String(+m[2]).padStart(2,'0')}-${String(+m[3]).padStart(2,'0')}`;
+  m=t.match(/^(\d{1,2})[\/.-](\d{4})$/);if(m&&+m[1]>=1&&+m[1]<=12)return `${m[2]}-${String(+m[1]).padStart(2,'0')}-01`;return null}
+function findRoom(name,it){const t=nrm(name).replace(/^phong /,'');if(t){const hit=rooms().find(x=>{const n=nrm(x.name).replace(/^phong /,'');return n===t||n.includes(t)||t.includes(n)});if(hit)return hit.id}return roomOf(it)}
+async function downloadTemplate(){toast('Đang tạo file mẫu…');try{const X=await loadXLSX(),wb=X.utils.book_new();
+  const head=COLS.map(c=>c[1]);const ex=[COLS.map(c=>c[2]),['Nhà giả kim','Sách','Tiểu thuyết','Paulo Coelho','NXB Hội Nhà Văn','Tiểu thuyết','1','Không','tất cả','tất cả','79000','63000','','5','Đọc lại nhiều lần'],['Frieren','Manga','Truyện tranh','Yamada Kanehito','NXB Trẻ','Kỳ ảo','14','Có','1-5','1-3','40000','','01/10/2026','',''],['Dế Mèn phiêu lưu ký','Sách','Văn học Việt','Tô Hoài','NXB Kim Đồng','Văn học Việt Nam','1','Không','','','45000','','','','Muốn mua']];
+  const ws=X.utils.aoa_to_sheet([head,...ex]);ws['!cols']=[30,9,20,18,18,20,10,10,18,14,12,14,12,10,24].map(w=>({wch:w}));ws['!freeze']={xSplit:0,ySplit:1};X.utils.book_append_sheet(wb,ws,'Nhập sách');
+  const guide=[['HƯỚNG DẪN NHẬP SÁCH VÀO SOLRA'],[''],['1. Mở trang "Nhập sách", xoá 4 dòng ví dụ, mỗi dòng ghi một bộ truyện hoặc một cuốn sách.'],['2. Giữ nguyên dòng tiêu đề (dòng 1). Chỉ cột "Tên sách/truyện" là bắt buộc.'],['3. Lưu file (.xlsx), rồi trong SOLRA bấm ☰ → Nhập từ Excel và chọn file.'],['4. Xem trước, chọn cách xử lý khi trùng tên, bấm Nhập. Sau đó có thể chỉnh màu bìa, phông chữ trong app.'],[''],['CỘT','Ý NGHĨA','VÍ DỤ'],...COLS.map(c=>[c[1],c[3],c[2]]),[''],['Các phòng hiện có:',rooms().map(x=>x.name).join(', ')]];
+  const wg=X.utils.aoa_to_sheet(guide);wg['!cols']=[{wch:24},{wch:70},{wch:24}];X.utils.book_append_sheet(wb,wg,'Hướng dẫn');
+  await saveFile('SOLRA_mau_nhap_sach.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',X.write(wb,{bookType:'xlsx',type:'array'}))}catch(e){toast('Không tạo được file mẫu. Kiểm tra mạng rồi thử lại.')}}
+let imp=null;
+$('xfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Đang đọc file…');
+  try{const X=await loadXLSX();const wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});
+    const sh=wb.Sheets[wb.SheetNames.find(n=>nrm(n).includes('nhap'))||wb.SheetNames[0]];const rows=X.utils.sheet_to_json(sh,{header:1,raw:true,defval:''});
+    const hi=rows.findIndex(rw=>{const m=mapHeads(rw);return m.title!=null});if(hi<0)throw new Error('Không thấy cột "Tên sách/truyện" trong file.');
+    const H=mapHeads(rows[hi]),get=(rw,k)=>H[k]==null?'':rw[H[k]];
+    const existing=Object.entries(items).map(([id,s])=>({id,key:nrm(s.title)}));
+    const out=[];rows.slice(hi+1).forEach((rw,i)=>{const title=String(get(rw,'title')).trim();if(!title&&rw.every(c=>String(c).trim()===''))return;
+      const issues=[];if(!title)issues.push('thiếu tên');
+      const kindT=nrm(get(rw,'kind'));const total0=parseInt(get(rw,'total'))||0;
+      let owned=parseVols(get(rw,'owned'),total0||9999),read=parseVols(get(rw,'read'),total0||9999);
+      const total=Math.max(total0,owned.length?owned[owned.length-1]:0,read.length?read[read.length-1]:0,owned.length||read.length?0:1);
+      if(/tat ca|all/.test(nrm(get(rw,'owned'))))owned=r(1,total);if(/tat ca|all/.test(nrm(get(rw,'read'))))read=r(1,total);
+      read=read.filter(v=>owned.includes(v)||(owned.push(v),true));owned.sort((a,b)=>a-b);
+      const price=parseMoney(get(rw,'price'))||0,paid=parseMoney(get(rw,'paid')),dv=get(rw,'date'),date=parseDate(dv);
+      if(date===null){issues.push('ngày mua không hiểu được: '+String(dv))}
+      const og=nrm(get(rw,'ongoing'));const rating=Math.max(0,Math.min(5,parseInt(get(rw,'rating'))||0));
+      const base={title,author:String(get(rw,'author')).trim(),publisher:String(get(rw,'publisher')).trim(),genres:String(get(rw,'genres')).trim(),total,ongoing:/^(co|yes|x|1|dang ra|true)/.test(og),owned,read,price,rating,note:String(get(rw,'note')).trim()};
+      const guessK=kindT.startsWith('manga')||kindT.startsWith('truyen')||/manga|truyen tranh|comic/.test(nrm(base.genres))?'manga':'book';base.room=findRoom(get(rw,'room'),{...base,kind:guessK});
+      base.kind=kindT.startsWith('manga')||kindT.startsWith('truyen')?'manga':kindT.startsWith('sach')?'book':(base.room==='manga'||guessK==='manga'?'manga':'book');
+      const buys={};for(const v of owned){buys[v]={p:paid!=null?paid:price,d:date||''};if(!date)buys[v].u=true}base.buys=buys;
+      const dup=existing.find(x=>x.key===nrm(title));
+      out.push({line:hi+2+i,data:base,dup:dup?dup.id:null,issues})});
+    if(!out.length)throw new Error('File không có dòng dữ liệu nào bên dưới tiêu đề.');
+    imp={rows:out,mode:'merge',file:f.name};drawImport();$('idlg').hidden=false}
+  catch(err){toast(err&&err.message&&!/^[A-Za-z]/.test(err.message)?err.message:'Không đọc được file Excel này.')}};
+function drawImport(){const R=imp.rows,ok=R.filter(x=>!x.issues.length||x.issues.every(t=>!t.startsWith('thiếu'))),nNew=ok.filter(x=>!x.dup).length,nDup=ok.filter(x=>x.dup).length,nErr=R.length-ok.length;
+  const roomName=id=>(rooms().find(x=>x.id===id)||{}).name||'';
+  $('idlg').innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-label="Nhập từ Excel"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><b style="font-size:22px">Nhập từ Excel</b><span class="hint">${esc(imp.file)}</span></div>
+   <p style="margin:8px 0 4px"><b>${R.length}</b> dòng: <span class="st new">${nNew} mới</span> <span class="st upd">${nDup} trùng tên</span> ${nErr?`<span class="st err">${nErr} lỗi, sẽ bỏ qua</span>`:''}</p>
+   ${nDup?`<div style="margin:10px 0"><div class="hint" style="margin-bottom:4px">Khi trùng tên với sách đã có trong thư viện:</div><div class="chips2">${[['merge','Gộp thêm tập (giữ thông tin cũ)'],['replace','Thay bằng dữ liệu trong file'],['skip','Bỏ qua dòng trùng']].map(([k,n])=>`<button data-imode="${k}" aria-pressed="${imp.mode===k}">${n}</button>`).join('')}</div></div>`:''}
+   <div class="scroll" style="max-height:46vh;overflow:auto;border:1.5px solid var(--soft);border-radius:8px"><table class="itab"><thead><tr><th>Dòng</th><th>Trạng thái</th><th>Tên</th><th>Phòng</th><th>Tác giả</th><th class="n">Đã có/Tổng</th><th class="n">Đã đọc</th><th class="n">Giá mua</th><th>Ngày mua</th></tr></thead><tbody>
+   ${R.map(x=>{const d=x.data,err=x.issues.some(t=>t.startsWith('thiếu')),b=d.owned.length?d.buys[d.owned[0]]:null;return `<tr><td class="n">${x.line}</td><td>${err?'<span class="st err">Lỗi</span>':x.dup?(imp.mode==='skip'?'<span class="st skip">Bỏ qua</span>':`<span class="st upd">${imp.mode==='merge'?'Gộp':'Thay'}</span>`):'<span class="st new">Mới</span>'}${x.issues.length?`<div class="hint">${esc(x.issues.join('; '))}</div>`:''}</td><td><b>${esc(d.title||'(trống)')}</b><div class="hint">${KINDS[d.kind].name}</div></td><td>${esc(roomName(d.room).replace(/^Phòng /,''))}</td><td>${esc(d.author)}</td><td class="n">${d.owned.length}/${d.total}</td><td class="n">${d.read.length}</td><td class="n">${b?vnd(b.p):'–'}</td><td>${b?(b.d?b.d.split('-').reverse().join('/'):'quên ngày'):'–'}</td></tr>`}).join('')}</tbody></table></div>
+   <div class="acts"><button class="btn ghost" data-i="tpl">Tải file mẫu</button><div class="r"><button class="btn ghost" data-i="close">Huỷ</button><button class="btn" data-i="go"${ok.length?'':' disabled'}>Nhập ${ok.filter(x=>!(x.dup&&imp.mode==='skip')).length} mục</button></div></div></div>`}
+$('idlg').addEventListener('click',async e=>{if(e.target.id==='idlg'){$('idlg').hidden=true;return}const b=e.target.closest('button');if(!b||!imp)return;
+  if(b.dataset.imode){imp.mode=b.dataset.imode;drawImport();return}
+  if(b.dataset.i==='close'){$('idlg').hidden=true;imp=null;return}
+  if(b.dataset.i==='tpl'){downloadTemplate();return}
+  if(b.dataset.i==='go'){b.disabled=true;let n=0,ci=Object.keys(items).length;
+    for(const x of imp.rows){if(x.issues.some(t=>t.startsWith('thiếu')))continue;const d=x.data;
+      if(x.dup&&items[x.dup]){if(imp.mode==='skip')continue;const old=items[x.dup];
+        if(imp.mode==='merge'){const owned=[...new Set([...old.owned,...d.owned])],read=[...new Set([...old.read,...d.read])],buys={...d.buys,...old.buys};
+          await save(x.dup,{...old,total:Math.max(old.total,d.total),owned,read,buys,author:old.author||d.author,publisher:old.publisher||d.publisher,genres:old.genres||d.genres,price:old.price||d.price,note:old.note||d.note,rating:old.rating||d.rating})}
+        else await save(x.dup,{...old,...d,color:old.color,pattern:old.pattern,font:old.font,afont:old.afont,pfont:old.pfont,cover:old.cover,coverData:old.coverData})}
+      else await save(newId()+n,{...d,color:COLORS[(ci++)%COLORS.length],updatedAt:Date.now()-n});
+      n++}
+    $('idlg').hidden=true;imp=null;toast(`Đã nhập ${n} mục vào thư viện.`)}});
 
 /* ---- menu ---- */
 function renderMenu(){
@@ -820,6 +925,8 @@ function renderMenu(){
     ${curRoom()?'':`<button class="mi" data-act="lobbyedit">${ICON.brush}Trang trí sảnh</button>`}
     <button class="mi" data-act="spend">${ICON.coin}Chi tiêu mua sách<small>${esc(money(monthSpend(today().slice(0,7))))} tháng này</small></button>
     <button class="mi" data-act="xlsx">${ICON.sheet}Xuất Excel</button>
+    <button class="mi" data-act="ximport">${ICON.sheet}Nhập từ Excel</button>
+    <button class="mi" data-act="xtpl">${ICON.sheet}Tải file Excel mẫu</button>
     <button class="mi" data-act="backup">${ICON.box}Sao lưu ra file</button>
     <button class="mi" data-act="restore">${ICON.box}Khôi phục từ file</button>
     ${curRoom()?`<button class="mi" data-act="sort">${ICON.sort}Sắp xếp<small>${SORTS.find(x=>x[0]===sort)[1]}</small></button>
@@ -843,10 +950,11 @@ function drawDlg(){
   let v='';for(let i=1;i<=Math.min(d.total,500);i++){const c=rs.has(i)?'r':hs.has(i)?'o':'';const bb=d.buys&&d.buys[i];v+=`<button class="vol ${c}" data-v="${i}" aria-label="${u} ${i}${c==='r'?', đã đọc':c==='o'?', đã có':', còn thiếu'}${bb?', đã ghi giá '+vnd(bb.p):''}">${i}${bb&&bb.d?'<span class="pd"></span>':''}</button>`}
   const sel=ed.sel&&hs.has(ed.sel)?ed.sel:null,sb=sel?(d.buys[sel]||{p:+d.price||0,d:''}):null,lp=+d.price||0;
   const buyPanel=sel?`<div class="buy"><div class="bh"><b>${u[0].toUpperCase()+u.slice(1)} ${sel}: giá đã mua</b><span class="hint">Giá bìa ${vnd(lp)}${sb.p<lp?` · <span class="save">tiết kiệm ${vnd(lp-sb.p)} (${Math.round((lp-sb.p)/lp*100)}%)</span>`:''}</span></div>
-    <div class="bf"><label>Số tiền đã trả (đ)<input id="f_bp" type="number" min="0" step="500" inputmode="numeric" value="${sb.p}"></label><label>Ngày mua<input id="f_bd" type="date" value="${esc(sb.d)}" max="${today()}"></label></div>
-    <div class="disc">${[0,10,15,20,25,30,50].map(k=>`<button type="button" data-disc="${k}">${k?'-'+k+'%':'Giá bìa'}</button>`).join('')}<button type="button" data-bd="today">Mua hôm nay</button>${hs.size>1?`<button type="button" data-bapply="1">Áp giá và ngày này cho các ${u} chưa ghi</button>`:''}</div></div>`:'';
+    <div class="bf"><label>Số tiền đã trả (đ)<input id="f_bp" type="number" min="0" step="500" inputmode="numeric" value="${sb.p}"></label><label>Ngày mua<input id="f_bd" type="date" value="${esc(sb.d)}" max="${today()}"${sb.u?' disabled':''}></label></div>
+    <label class="ck" style="margin-top:8px"><input id="f_bu" type="checkbox"${sb.u?' checked':''}>Không nhớ ngày mua (mua từ trước khi dùng app)</label>
+    <div class="disc">${[0,10,15,20,25,30,50].map(k=>`<button type="button" data-disc="${k}">${k?'-'+k+'%':'Giá bìa'}</button>`).join('')}<button type="button" data-bd="today">Mua hôm nay</button>${hs.size>1?`<button type="button" data-bapply="1">Áp giá và ngày này cho các ${u} chưa ghi</button><button type="button" data-bforget="1">Tất cả ${u} chưa ghi: quên ngày mua</button>`:''}</div></div>`:'';
   const hist=Object.entries(d.buys||{}).map(([k,b])=>({v:+k,...b})).sort((a,b)=>(b.d||'').localeCompare(a.d||'')||a.v-b.v);
-  const histHtml=hist.length?`<details class="hist"${ed.histOpen?' open':''}><summary>Lịch sử mua · ${hist.length} ${u} đã ghi giá · tổng ${vnd(hist.reduce((t,x)=>t+x.p,0))}</summary><div class="htab">${hist.map(x=>`<button type="button" data-sel="${x.v}">${u} ${x.v}</button><span>${x.d?x.d.split('-').reverse().join('/'):'chưa rõ ngày'}</span><span>${vnd(x.p)}${x.p<lp?` <span class="save">−${Math.round((lp-x.p)/lp*100)}%</span>`:''}</span>`).join('')}</div></details>`:'';
+  const histHtml=hist.length?`<details class="hist"${ed.histOpen?' open':''}><summary>Lịch sử mua · ${hist.length} ${u} đã ghi giá · tổng ${vnd(hist.reduce((t,x)=>t+x.p,0))}</summary><div class="htab">${hist.map(x=>`<button type="button" data-sel="${x.v}">${u} ${x.v}</button><span>${x.d?x.d.split('-').reverse().join('/'):x.u?'quên ngày mua':'chưa ghi ngày'}</span><span>${vnd(x.p)}${x.p<lp?` <span class="save">−${Math.round((lp-x.p)/lp*100)}%</span>`:''}</span>`).join('')}</div></details>`:'';
   $('dlg').innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-label="${esc(d.title||'Thêm mới')}">
   <div class="dtop"><div>${cover(norm(d))}<div class="coverbtns"><button class="btn ghost small" data-act="pick">${ed.busy?'Đang tải…':coverSrc(d)?'Đổi ảnh bìa':'Thêm ảnh bìa'}</button>${coverSrc(d)?'<button class="btn ghost small" data-act="nocover">Bỏ ảnh</button>':''}</div></div>
    <div class="form">
@@ -859,10 +967,12 @@ function drawDlg(){
    </div></div>
   <div class="form" style="margin-top:12px">
     <label class="wide">Thể loại (cách nhau bằng dấu phẩy)<input id="f_genres" value="${esc(d.genres||'')}" placeholder="Hành động, Hài hước"></label>
-    <div class="wide"><div class="hint" style="margin-bottom:4px">Phông chữ tên ${bk?'sách':'truyện'} (hiện trên bìa, gáy và ô giới thiệu)</div>
-      <div class="fonts">${Object.entries(FONTS).map(([k,f])=>{ensureFont(k);return `<button type="button" data-font="${k}" aria-pressed="${(d.font||'base')===k}" style="${esc(`font-family:${f.fam};font-weight:${f.w}`)}"><span>${esc((d.title||'Tên truyện').slice(0,16))}</span><small>${f.name}</small></button>`}).join('')}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:center"><div class="seg" style="flex:0 1 260px" role="group" aria-label="Cỡ chữ">${[['s','Nhỏ'],['m','Vừa'],['l','Lớn']].map(([k,l])=>`<button type="button" data-fsize="${k}" aria-pressed="${(d.fsize||'m')===k}">${l}</button>`).join('')}</div>
-      <label class="ck"><input id="f_caps" type="checkbox" ${d.caps?'checked':''}>VIẾT HOA</label></div></div>
+    <div class="wide"><div class="hint" style="margin-bottom:6px">Phông chữ (hiện trên bìa, gáy và ô giới thiệu)</div>
+      <div class="seg" role="group" aria-label="Chọn phần cần đổi phông" style="margin-bottom:8px">${[['t',bk?'Tên sách':'Tên truyện'],['a','Tác giả'],['p','Nhà xuất bản']].map(([k,l])=>`<button type="button" data-ftgt="${k}" aria-pressed="${(ed.ftgt||'t')===k}">${l}</button>`).join('')}</div>
+      ${(()=>{const tg=ed.ftgt||'t',cur=tg==='t'?(d.font||'base'):tg==='a'?(d.afont||'base'):(d.pfont||'base'),sample=(tg==='t'?d.title||'Tên truyện':tg==='a'?d.author||'Tên tác giả':d.publisher||'NXB Kim Đồng').slice(0,16);
+        return `<div class="fonts">${Object.entries(FONTS).map(([k,f])=>{ensureFont(k);return `<button type="button" data-font="${k}" aria-pressed="${cur===k}" style="${esc(`font-family:${f.fam};font-weight:${tg==='t'?f.w:Math.min(f.w,700)}`)}"><span>${esc(sample)}</span><small>${f.name}${k==='base'&&tg==='a'?' (nghiêng)':''}</small></button>`}).join('')}</div>`})()}
+      ${(ed.ftgt||'t')==='t'?`<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:center"><div class="seg" style="flex:0 1 260px" role="group" aria-label="Cỡ chữ">${[['s','Nhỏ'],['m','Vừa'],['l','Lớn']].map(([k,l])=>`<button type="button" data-fsize="${k}" aria-pressed="${(d.fsize||'m')===k}">${l}</button>`).join('')}</div>
+      <label class="ck"><input id="f_caps" type="checkbox" ${d.caps?'checked':''}>VIẾT HOA</label></div>`:`<input type="hidden" id="f_caps_keep">`}</div>
     <label>${bk?'Số cuốn trong bộ (sách lẻ: 1)':'Số tập đã phát hành'}<input id="f_total" type="number" min="0" max="500" inputmode="numeric" value="${d.total}"></label>
     <label>Giá mỗi ${u} (đ)<input id="f_price" type="number" min="0" step="1000" inputmode="numeric" value="${+d.price||0}"></label>
     <label class="ck wide"><input id="f_ongoing" type="checkbox" ${d.ongoing?'checked':''}>${bk?'Bộ sách vẫn đang ra tiếp':'Truyện vẫn đang ra tiếp'}</label>
@@ -879,8 +989,8 @@ function drawDlg(){
   <div class="acts"><div>${ed.id?(ed.confirm?`<span class="warn">Xoá khỏi tủ? </span><button class="btn small" data-act="del2">Xoá</button> <button class="btn ghost small" data-act="nodel">Không</button>`:`<button class="btn ghost small" data-act="del">Xoá khỏi tủ</button>`):''}</div>
     <div class="r"><button class="btn ghost" data-act="close">Huỷ</button><button class="btn" data-act="save">Lưu</button></div></div></div>`;
 }
-function readForm(){const d=ed.d,g=id=>$(id);if(!g('f_title'))return;d.title=g('f_title').value.trim();d.author=g('f_author').value.trim();d.publisher=g('f_publisher').value.trim();d.genres=g('f_genres').value.trim();d.total=Math.min(500,Math.max(0,parseInt(g('f_total').value)||0));d.price=Math.max(0,+g('f_price').value||0);d.ongoing=g('f_ongoing').checked;d.note=g('f_note').value;d.caps=g('f_caps').checked;
-  if(ed.sel&&g('f_bp')){d.buys={...d.buys,[ed.sel]:{p:Math.max(0,+g('f_bp').value||0),d:/^\d{4}-\d{2}-\d{2}$/.test(g('f_bd').value)?g('f_bd').value:''}}}
+function readForm(){const d=ed.d,g=id=>$(id);if(!g('f_title'))return;d.title=g('f_title').value.trim();d.author=g('f_author').value.trim();d.publisher=g('f_publisher').value.trim();d.genres=g('f_genres').value.trim();d.total=Math.min(500,Math.max(0,parseInt(g('f_total').value)||0));d.price=Math.max(0,+g('f_price').value||0);d.ongoing=g('f_ongoing').checked;d.note=g('f_note').value;if(g('f_caps'))d.caps=g('f_caps').checked;
+  if(ed.sel&&g('f_bp')){const un=g('f_bu')&&g('f_bu').checked,nb={p:Math.max(0,+g('f_bp').value||0),d:un?'':(/^\d{4}-\d{2}-\d{2}$/.test(g('f_bd').value)?g('f_bd').value:'')};if(un)nb.u=true;d.buys={...d.buys,[ed.sel]:nb}}
   const hd=document.querySelector('#dlg details.hist');if(hd)ed.histOpen=hd.open;
   Object.assign(d,norm(d))}
 const close=()=>{$('dlg').hidden=true;ed=null;render()};
@@ -903,12 +1013,14 @@ $('dlg').addEventListener('click',e=>{
     Object.assign(d,norm(d));drawDlg();const f=$('f_bp');if(f&&!o)f.focus();return}
   if(b.dataset.sel){readForm();ed.sel=+b.dataset.sel;ed.histOpen=true;drawDlg();return}
   if(b.dataset.disc!=null&&ed.sel){readForm();const k=+b.dataset.disc,lp=+d.price||0;d.buys[ed.sel]={...(d.buys[ed.sel]||{d:''}),p:Math.round(lp*(100-k)/100/500)*500};drawDlg();return}
-  if(b.dataset.bd&&ed.sel){readForm();d.buys[ed.sel]={...(d.buys[ed.sel]||{p:+d.price||0}),d:today()};drawDlg();return}
+  if(b.dataset.bd&&ed.sel){readForm();const nb={...(d.buys[ed.sel]||{p:+d.price||0}),d:today()};delete nb.u;d.buys[ed.sel]=nb;drawDlg();return}
+  if(b.dataset.bforget){readForm();let n=0;for(const v of d.owned){const cur=d.buys[v];if(!cur||(!cur.d&&!cur.u)){d.buys[v]={p:cur?cur.p:(+d.price||0),d:'',u:true};n++}}drawDlg();toast(n?`Đã đánh dấu quên ngày cho ${n} ${d.kind==='book'?'cuốn':'tập'}.`:'Không còn tập nào chưa ghi ngày.');return}
   if(b.dataset.bapply&&ed.sel){readForm();const cur=d.buys[ed.sel]||{p:+d.price||0,d:''};let n=0;for(const v of d.owned)if(!d.buys[v]){d.buys[v]={...cur};n++}drawDlg();toast(n?`Đã ghi giá cho ${n} ${d.kind==='book'?'cuốn':'tập'}.`:'Các tập đã có đều đã ghi giá.');return}
   if(b.dataset.c){readForm();d.color=b.dataset.c;drawDlg();return}
   if(b.dataset.kind){readForm();d.kind=b.dataset.kind;drawDlg();return}
   if(b.dataset.pat){readForm();d.pattern=b.dataset.pat;drawDlg();return}
-  if(b.dataset.font){readForm();d.font=b.dataset.font;drawDlg();return}
+  if(b.dataset.font){readForm();const tg=ed.ftgt||'t',k=b.dataset.font;if(tg==='t')d.font=k;else if(tg==='a')d.afont=k==='base'?'':k;else d.pfont=k==='base'?'':k;drawDlg();return}
+  if(b.dataset.ftgt){readForm();ed.ftgt=b.dataset.ftgt;drawDlg();return}
   if(b.dataset.roomPick){readForm();d.room=b.dataset.roomPick;drawDlg();return}
   if(b.dataset.fsize){readForm();d.fsize=b.dataset.fsize;drawDlg();return}
   if(b.dataset.star){readForm();const n=+b.dataset.star;d.rating=d.rating===n?0:n;drawDlg();return}
@@ -922,8 +1034,8 @@ $('dlg').addEventListener('click',e=>{
   if(act==='del2'){const id=ed.id;ed=null;$('dlg').hidden=true;remove(id)}
   if(act==='save'){readForm();if(!d.title){$('f_title').focus();$('f_title').placeholder='Cần nhập tên';return}const id=ed.id||newId();heroId=id;const data={...d};ed=null;$('dlg').hidden=true;save(id,data)}
 });
-$('dlg').addEventListener('change',e=>{if(!ed)return;if(e.target.id==='f_bp'||e.target.id==='f_bd'||e.target.id==='f_price'){readForm();drawDlg();return}if(e.target.id==='f_total'){readForm();drawDlg()}if(e.target.id==='f_caps'){readForm();drawDlg()}if(e.target.id==='f_color'){const v=e.target.value;readForm();ed.d.color=v;drawDlg()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('tdlg').hidden=true;$('sdlg').hidden=true;if(ed)close();else closeMenu()}
+$('dlg').addEventListener('change',e=>{if(!ed)return;if(e.target.id==='f_bp'||e.target.id==='f_bd'||e.target.id==='f_bu'||e.target.id==='f_price'){readForm();drawDlg();return}if(e.target.id==='f_total'){readForm();drawDlg()}if(e.target.id==='f_caps'){readForm();drawDlg()}if(e.target.id==='f_color'){const v=e.target.value;readForm();ed.d.color=v;drawDlg()}});
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('tdlg').hidden=true;$('sdlg').hidden=true;$('idlg').hidden=true;if(ed)close();else closeMenu()}
   if(!ed&&route!=='lobby'&&!(e.target.matches&&e.target.matches('input,textarea'))){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}});
 
 /* ---- Excel ---- */
@@ -967,6 +1079,8 @@ document.addEventListener('click',e=>{
   if(act==='lobbyedit'){closeMenu();openLobbyEdit()}
   if(act==='rooms'){closeMenu();openRooms()}
   if(act==='backup'){closeMenu();backup()}
+  if(act==='ximport'){closeMenu();$('xfile').click()}
+  if(act==='xtpl'){closeMenu();downloadTemplate()}
   if(act==='restore'){closeMenu();$('bfile').click()}
   if(act==='add')open();
   if(act==='search'){searching=true;page=0;renderNav();renderShelf();setTimeout(()=>$('q')&&$('q').focus(),20)}
