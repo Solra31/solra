@@ -1,0 +1,37 @@
+# SOLRA
+
+Thư viện cá nhân để theo dõi tủ manga và sách. Mở app là bước vào sảnh thư viện, có các phòng riêng: Truyện tranh, Tiểu thuyết, Khoa học, Lịch sử, Thiếu nhi, Văn học Việt.
+
+## Tính năng
+
+- Sảnh chính với các cửa vòm dẫn vào từng phòng. Có thể đổi tên, thêm, xoá và sắp xếp phòng.
+- Mỗi phòng có giao diện riêng: hình nền, đồ trang trí trên kệ, màu gỗ (10 giao diện).
+- Ba kiểu xem: lưới bìa, danh sách, gáy sách trên kệ.
+- Theo dõi từng tập: đã có, đã đọc, còn thiếu. Có đánh giá sao, thể loại, giá và ghi chú.
+- Ảnh bìa thật, hoặc bìa tự tạo với 20 màu, 8 hoạ tiết và 14 phông chữ tiếng Việt.
+- Xuất Excel (trang Manga, Sách, Tổng hợp). Sao lưu và khôi phục bằng file JSON.
+
+## Cấu trúc
+
+| Thư mục | Nội dung |
+|---|---|
+| `web/solra.html` | Giao diện SOLRA (bản chạy trên claude.ai) |
+| `android/` | App Android dạng WebView, chạy offline |
+| `android/assets/index.html` | Bản giao diện đóng gói trong app |
+| `android/src/` | `MainActivity.java`: WebView, chọn ảnh, lưu file vào Tải xuống/SOLRA, nút Back |
+| `android/build.sh` | Script build `SOLRA.apk` không cần Gradle |
+
+## Build APK
+
+Cần JDK 11 trở lên và Android SDK có `platforms;android-34` và `build-tools;34.0.0`.
+
+```bash
+export ANDROID_HOME=/đường/dẫn/tới/android-sdk
+cd android && ./build.sh
+```
+
+Script sẽ tạo `android/SOLRA.apk`. Lần đầu chạy, nó tạo file ký `solra.keystore`. Hãy giữ file này (không đưa lên Git) để các bản cập nhật sau cài đè được lên bản cũ.
+
+## Dữ liệu
+
+App Android lưu dữ liệu ngay trên điện thoại. Bản web trên claude.ai lưu theo tài khoản claude.ai. Muốn chuyển dữ liệu giữa hai bản, dùng **☰ → Sao lưu ra file** rồi **Khôi phục từ file**.
