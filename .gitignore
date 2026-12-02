@@ -2,3 +2,4 @@ android/build/
 android/*.apk
 android/*.keystore
 *.jks
+SOLRA_anh_gioi_thieu.zip
