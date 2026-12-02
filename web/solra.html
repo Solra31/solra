@@ -354,6 +354,7 @@ body.editing .stk:active{cursor:grabbing}
 <div id="ldlg" hidden></div>
 <input type="file" id="wfile" accept="image/*" hidden>
 <input type="file" id="bfile" accept="application/json,.json" hidden>
+<input type="file" id="ffile" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2,application/x-font-ttf,application/font-woff,application/octet-stream" hidden>
  <input type="file" id="lfile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
 <input type="file" id="xfile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
 <div id="idlg" hidden></div>
@@ -451,7 +452,15 @@ const SIZES={s:.8,m:1,l:1.22};
 const fontLoaded={};
 const APPQ={base:'Be+Vietnam+Pro:wght@400;500;700;800',mont:'Montserrat:wght@400;500;700;800',oswald:'Oswald:wght@400;500;600;700',bungee:'Bungee',comfortaa:'Comfortaa:wght@400;500;700',pangolin:'Pangolin',patrick:'Patrick+Hand',lora:'Lora:wght@400;500;700',playfair:'Playfair+Display:wght@400;500;700;800',merri:'Merriweather:wght@400;700;900',dancing:'Dancing+Script:wght@400;500;700',pacifico:'Pacifico',lobster:'Lobster',charm:'Charm:wght@400;700'};
 const APPFAM={base:'"Be Vietnam Pro"'};
-function applyFont(){const k=FONTS[prefs.appFont]?prefs.appFont:'base';if(k!=='base'&&!fontLoaded['app_'+k]){fontLoaded['app_'+k]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+APPQ[k]+'&display=swap';document.head.appendChild(l)}
+/* custom fonts uploaded by the user */
+const cfReg={};
+const fontSrc=o=>!o?'':o.a&&/^[A-Za-z0-9_-]{1,80}$/.test(o.a)?'/_blob/'+o.a:(typeof o.d==='string'&&/^data:(font\/|application\/(font|x-font|octet-stream|vnd\.ms-opentype))/.test(o.d)?o.d:'');
+function syncCustomFonts(){const list=Array.isArray(prefs.customFonts)?prefs.customFonts:[],keep=new Set();
+  for(const cf of list){if(!cf||!/^[A-Za-z0-9_-]{1,40}$/.test(cf.id||''))continue;const k='cf_'+cf.id;keep.add(k);
+    FONTS[k]={name:String(cf.name||'Phông của bạn').slice(0,40),fam:`"SOLRA_${cf.id}","Be Vietnam Pro",sans-serif`,w:400,custom:1};
+    if(!cfReg[cf.id]){const u=fontSrc(cf.src);if(!u)continue;cfReg[cf.id]='loading';try{const ff=new FontFace('SOLRA_'+cf.id,`url("${u}")`);ff.load().then(f=>{document.fonts.add(f);cfReg[cf.id]='ok'}).catch(()=>{cfReg[cf.id]='err'})}catch(e){cfReg[cf.id]='err'}}}
+  for(const k of Object.keys(FONTS))if(FONTS[k].custom&&!keep.has(k))delete FONTS[k]}
+function applyFont(){syncCustomFonts();const k=FONTS[prefs.appFont]?prefs.appFont:'base';if(k!=='base'&&!FONTS[k].custom&&!fontLoaded['app_'+k]){fontLoaded['app_'+k]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+APPQ[k]+'&display=swap';document.head.appendChild(l)}
   const fam=k==='base'?'"Be Vietnam Pro"':FONTS[k].fam.split(',')[0];document.documentElement.style.setProperty('--font',`${fam},"Be Vietnam Pro",system-ui,sans-serif`)}
 function ensureFont(k){const f=FONTS[k];if(!f||!f.q||fontLoaded[k])return;fontLoaded[k]=1;const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+f.q+'&display=swap';document.head.appendChild(l)}
 function ff(k,extra){const f=FONTS[k];if(!f||k==='base'&&!extra)return '';ensureFont(k);return ` style="${esc(`font-family:${f.fam};font-weight:${Math.min(f.w,700)};font-style:normal;${extra||''}`)}"`}
@@ -830,11 +839,25 @@ $('ldlg').addEventListener('input',e=>{const t=e.target,L=lob(),sc=$('ldlg').que
 $('ldlg').addEventListener('change',e=>{if(e.target.dataset.lcolor||e.target.dataset.dcolor){const sc=$('ldlg').querySelector('.lbody').scrollTop;drawLobbyEdit();$('ldlg').querySelector('.lbody').scrollTop=sc}});
 
 /* ---- app-wide font ---- */
+const fontMime=n=>/\.woff2$/i.test(n)?'font/woff2':/\.woff$/i.test(n)?'font/woff':/\.otf$/i.test(n)?'font/otf':'font/ttf';
+$('ffile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(!/\.(ttf|otf|woff2?)$/i.test(f.name))return toast('Chỉ nhận file .ttf, .otf, .woff, .woff2.');if(f.size>8*1048576)return toast('File phông lớn hơn 8 MB.');
+  toast('Đang thêm phông…');const blob=new Blob([await f.arrayBuffer()],{type:fontMime(f.name)});
+  try{const test=new FontFace('SOLRA_test',await blob.arrayBuffer());await test.load()}catch(err){return toast('File này không phải phông hợp lệ.')}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5);let src;
+  try{if(assets){const r=await assets.upload(blob);src={a:r.id}}else src={d:await blobToData(blob)}}catch(err){return toast('Không tải được phông lên ('+((err&&err.code)||'lỗi')+').')}
+  prefs.customFonts=[...(prefs.customFonts||[]),{id,name:f.name.replace(/\.(ttf|otf|woff2?)$/i,'').replace(/[-_]+/g,' ').slice(0,40),src}];
+  await savePrefs();openAppFont();toast('Đã thêm phông. Bấm "Dùng cho app" để áp dụng cho toàn app.')};
+$('tdlg').addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.cfname){prefs.customFonts=(prefs.customFonts||[]).map(x=>x.id===t.dataset.cfname?{...x,name:t.value.trim().slice(0,40)||x.name}:x);savePrefs()}});
 function openAppFont(){const cur=FONTS[prefs.appFont]?prefs.appFont:'base';
   Object.keys(FONTS).forEach(k=>{if(k!=='base')ensureFont(k)});
   $('tdlg').innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-label="Phông chữ toàn app"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b style="font-size:22px">Phông chữ toàn app</b><button class="btn small" data-t="close">Xong</button></div>
    <p class="hint">Đổi một lần, mọi chữ trong app đổi theo: sảnh, biển hiệu, menu, tên sách, tác giả, NXB và chữ trên bìa tự tạo. Những bộ bạn đã chọn phông riêng vẫn giữ phông riêng.</p>
-   <div class="fonts" style="margin-top:10px">${Object.entries(FONTS).map(([k,f])=>`<button type="button" data-appfont="${k}" aria-pressed="${cur===k}" style="${esc(`font-family:${k==='base'?'"Be Vietnam Pro"':f.fam};font-weight:${Math.min(f.w,700)}`)}"><span>Thư viện SOLRA</span><small>${k==='base'?'Be Vietnam Pro (mặc định)':f.name}</small></button>`).join('')}</div>
+   <div class="fonts" style="margin-top:10px">${Object.entries(FONTS).filter(([k,f])=>!f.custom).map(([k,f])=>`<button type="button" data-appfont="${k}" aria-pressed="${cur===k}" style="${esc(`font-family:${k==='base'?'"Be Vietnam Pro"':f.fam};font-weight:${Math.min(f.w,700)}`)}"><span>Thư viện SOLRA</span><small>${k==='base'?'Be Vietnam Pro (mặc định)':f.name}</small></button>`).join('')}</div>
+   <h4 style="margin:20px 0 6px;font-size:13px;text-transform:uppercase;color:var(--mute)">Phông của bạn</h4>
+   <p class="hint" style="margin-top:0">Tải lên file phông (.ttf, .otf, .woff, .woff2, tối đa 8 MB). Nên chọn phông có hỗ trợ tiếng Việt; nếu thiếu dấu, chữ có dấu sẽ hiện bằng phông mặc định. Phông của bạn xuất hiện ở mọi chỗ chọn phông, kể cả form sửa sách.</p>
+   ${(prefs.customFonts||[]).map(cf=>{const k='cf_'+cf.id,st=cfReg[cf.id];return `<div class="drow"><span style="display:grid;gap:4px"><input data-cfname="${esc(cf.id)}" value="${esc(cf.name||'')}" aria-label="Tên phông" style="min-height:36px;padding:4px 8px"><span style="font-family:'SOLRA_${esc(cf.id)}';font-size:20px">Thư viện SOLRA · Ẩn Đặng Ưỡ</span>${st==='err'?'<span class="warn">File phông lỗi, không đọc được</span>':''}</span><span class="upbtns"><button class="btn ghost small" data-appfont="${k}"${cur===k?' style="background:var(--ink);color:var(--bg)"':''}>${cur===k?'Đang dùng':'Dùng cho app'}</button><button class="btn ghost small" data-cfdel="${esc(cf.id)}" aria-label="Xoá phông">✕</button></span></div>`}).join('')}
+   <div style="margin-top:10px"><button class="btn" data-cfadd="1">+ Thêm phông từ file</button></div>
    <div class="acts"><button class="btn ghost small" data-t="resetfonts">Đưa mọi bộ sách về phông chung</button></div></div>`;
   $('tdlg').hidden=false}
 
@@ -874,7 +897,8 @@ async function backup(){toast('Đang tạo file sao lưu (kèm ảnh)…');
   try{const its={};let nImg=0,miss=0;for(const [id,s] of Object.entries(items)){const c={...s};if(c.cover){const d=await assetToData(c.cover);if(d){c.coverData=d;nImg++}else miss++;delete c.cover}else if(c.coverData)nImg++;its[id]=c}
     const L={...(prefs.lobby||{})};for(const k of ['bg','logo','doorImg','leafImg'])if(L[k])L[k]=await inlineImg(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await inlineImg(x.img)})))).filter(x=>x.img);
     const rms=rooms().map(x=>({...x}));for(const x of rms){if(x.wall){const d=await assetToData(x.wall);if(d)x.wallData=d;delete x.wall}}
-    const data={app:'SOLRA',version:2,exportedAt:new Date().toISOString(),prefs:{rooms:rms,lobby:L,budget:prefs.budget||0},items:its};
+    const cfs=[];for(const cf of (prefs.customFonts||[])){let src=cf.src;if(src&&src.a){const d=await assetToData(src.a);src=d?{d}:null}if(src)cfs.push({...cf,src})}
+    const data={app:'SOLRA',version:2,exportedAt:new Date().toISOString(),prefs:{rooms:rms,lobby:L,budget:prefs.budget||0,appFont:prefs.appFont||'',customFonts:cfs},items:its};
     await saveFile(`SOLRA_saoluu_${stamp()}.json`,'application/json',JSON.stringify(data));if(miss)toast(`Đã sao lưu, ${miss} ảnh bìa không tải được nên bị bỏ qua.`)}
   catch(e){toast('Không tạo được file sao lưu.')}}
 async function dataToAsset(du){if(!assets||typeof du!=='string'||!du.startsWith('data:image/'))return null;try{const b=await (await fetch(du)).blob();const r=await assets.upload(b);return r.id}catch(e){return null}}
@@ -885,7 +909,9 @@ $('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
         if(typeof x.wallData==='string'&&x.wallData.startsWith('data:image/')){const a=await dataToAsset(x.wallData);if(a)o.wall=a;else o.wallData=x.wallData}rs.push(o)}prefs.rooms=rs}
     if(P.lobby&&typeof P.lobby==='object'){const L={...P.lobby};const fix=async o=>{if(!o||typeof o!=='object')return null;if(o.d){const a=await dataToAsset(o.d);return a?{a}:{d:o.d}}return null};
       for(const k of ['bg','logo','doorImg','leafImg'])if(L[k])L[k]=await fix(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await fix(x.img)})))).filter(x=>x.img);prefs.lobby=L}
-    if(P.budget!=null)prefs.budget=+P.budget||0;savePrefs();
+    if(P.budget!=null)prefs.budget=+P.budget||0;
+    if(Array.isArray(P.customFonts)){const out=[];for(const cf of P.customFonts){if(!cf||!/^[A-Za-z0-9_-]{1,40}$/.test(cf.id||'')||!cf.src)continue;let src=cf.src;if(src.d&&assets){try{const b=await (await fetch(src.d)).blob();const r=await assets.upload(b);src={a:r.id}}catch(e){}}out.push({id:cf.id,name:String(cf.name||'Phông'),src})}prefs.customFonts=out}
+    if(typeof P.appFont==='string')prefs.appFont=P.appFont;savePrefs();
     let n=0;for(const [id,it] of Object.entries(d.items)){if(/^[A-Za-z0-9_-]{1,60}$/.test(id)&&it&&typeof it.title==='string'){const c={...it};delete c.cover;
         if(assets&&typeof c.coverData==='string'&&c.coverData.startsWith('data:image/')){const a=await dataToAsset(c.coverData);if(a){c.cover=a;delete c.coverData}}
         await save(id,c);n++}}
@@ -1243,6 +1269,8 @@ $('tdlg').addEventListener('click',e=>{if(e.target.id==='tdlg'){$('tdlg').hidden
   if(b.dataset.skin){editRoom(x=>({...x,skin:b.dataset.skin}));savePrefs();openSkins()}
   if(b.dataset.t==='close')$('tdlg').hidden=true;
   if(b.dataset.appfont){prefs.appFont=b.dataset.appfont==='base'?'':b.dataset.appfont;savePrefs();openAppFont();return}
+  if(b.dataset.cfadd){$('ffile').click();return}
+  if(b.dataset.cfdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Xoá?';return}const id=b.dataset.cfdel;prefs.customFonts=(prefs.customFonts||[]).filter(x=>x.id!==id);if(prefs.appFont==='cf_'+id)prefs.appFont='';savePrefs();openAppFont();return}
   if(b.dataset.t==='resetfonts'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Bấm lần nữa để xác nhận';return}let n=0;for(const [id,s] of Object.entries(items)){if((s.font&&s.font!=='base')||s.afont||s.pfont){save(id,{...s,font:'base',afont:'',pfont:''});n++}}toast(n?`Đã đưa ${n} bộ về phông chung.`:'Mọi bộ đã dùng phông chung.');return}
   if(b.dataset.t==='wall')$('wfile').click();
   if(b.dataset.t==='nowall'){editRoom(x=>({...x,wall:'',wallData:''}));savePrefs();openSkins()}});
