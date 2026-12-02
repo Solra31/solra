@@ -163,14 +163,14 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 .corridor{background-image:var(--damaskimg);padding:26px max(4vw,16px,env(safe-area-inset-right,0px)) 0 max(4vw,16px,env(safe-area-inset-left,0px))}
 .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,42vw),1fr));gap:34px clamp(14px,3vw,36px);max-width:1180px;margin:0 auto}
 .door{background:none;border:0;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:center;display:flex;flex-direction:column;align-items:stretch}
-.arch{position:relative;aspect-ratio:3/4.3;border:10px solid var(--w2);border-bottom:0;border-radius:999px 999px 0 0;background:var(--w1);perspective:1600px;perspective-origin:0 50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),0 0 0 3px rgba(0,0,0,.12)}
-.inside{position:absolute;inset:0;border-radius:999px 999px 0 0;overflow:hidden;background-color:var(--wallc);background-image:var(--wall);display:flex;align-items:flex-end;justify-content:flex-end;padding-right:6%}
+.arch{position:relative;aspect-ratio:3/4.3;border:10px solid var(--framec,var(--w2));border-bottom:0;border-radius:var(--dr,999px 999px 0 0);background:var(--w1);perspective:1600px;perspective-origin:0 50%;box-shadow:inset 0 0 0 3px rgba(0,0,0,.25),0 0 0 3px rgba(0,0,0,.12)}
+.inside{position:absolute;inset:0;border-radius:var(--dri,999px 999px 0 0);overflow:hidden;background-color:var(--wallc);background-image:var(--wall);display:flex;align-items:flex-end;justify-content:flex-end;padding-right:6%}
 .inside::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18%;background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.05)),var(--w2);clip-path:polygon(14% 0,86% 0,100% 100%,0 100%)}
 .minishelf{position:relative;z-index:1;width:72%;margin-bottom:17%;display:flex;align-items:flex-end;gap:2px;padding:0 6px;border-bottom:7px solid var(--w1);box-shadow:0 4px 0 rgba(0,0,0,.2)}
 .minishelf i{flex:none;width:9%;border-radius:2px 2px 0 0;box-shadow:inset -2px 0 0 rgba(0,0,0,.22)}
 .minishelf i.ph{border:1.5px dashed rgba(0,0,0,.35);background:transparent!important;box-shadow:none}
 .minishelf svg{margin-left:auto;width:34%;height:auto}
-.leaf{position:absolute;inset:0;border-radius:999px 999px 0 0;transform-origin:0 50%;transform:rotateY(-70deg);transition:transform .45s cubic-bezier(.3,.7,.3,1);background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.07) 40%,rgba(0,0,0,.12)),var(--w2);box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);z-index:2}
+.leaf{position:absolute;inset:0;border-radius:var(--dri,999px 999px 0 0);transform-origin:0 50%;transform:rotateY(-70deg);transition:transform .45s cubic-bezier(.3,.7,.3,1);background:linear-gradient(90deg,rgba(0,0,0,.08),rgba(255,255,255,.07) 40%,rgba(0,0,0,.12)),var(--leafc,var(--w2));box-shadow:inset 0 0 0 2px rgba(0,0,0,.25);z-index:2}
 .leaf::before{content:"";position:absolute;left:14%;right:14%;top:16%;height:30%;border:3px solid rgba(0,0,0,.18);border-radius:999px 999px 6px 6px}
 .leaf::after{content:"";position:absolute;left:14%;right:14%;top:54%;height:32%;border:3px solid rgba(0,0,0,.18);border-radius:6px}
 .knob{position:absolute;right:9%;top:52%;width:9%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f6dd8f,var(--brass) 55%,#8a6a22);z-index:1}
@@ -250,6 +250,51 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 .rbar .track{grid-column:1/-1;height:8px}
 .rbar .track>i{background:var(--acc,var(--ink))}
 @media(max-width:700px){.sgrid{grid-template-columns:minmax(0,1fr)}.chart{height:150px}.bar em{font-size:9.5px}.mnav b{font-size:18px;min-width:7.5em}}
+/* lobby decor + editor */
+.hall{position:relative;overflow:hidden}
+.hall-top{position:relative}
+.hdeco{position:absolute;pointer-events:none;z-index:0}
+.hall-top>*:not(.hdeco):not(.editbtn){position:relative;z-index:1}
+@media(min-width:900px){body.editing #lobby{padding-right:380px}}
+.sign.marble{background:linear-gradient(135deg,#fbfaf7,#e7e3dc 60%,#f6f4ef);color:#2a2622;border-color:#9b8f7f}.sign.marble small{color:#7b6f60}
+.sign.gold{background:linear-gradient(#f3d98c,#c9a24a 55%,#a8822f);color:#3a2610;border-color:#7a5a1f}.sign.gold small{color:#5a3e14}
+.sign.neon{background:#140f22;color:#ffe9fb;border-color:#ff5ad1;text-shadow:0 0 6px #ff5ad1,0 0 16px #ff5ad1}.sign.neon small{color:#7df9ff;text-shadow:0 0 6px #33e6ff}
+.sign.paper{background:#fffdf6;color:#3b2a1a;border:2px dashed #c9a24a;box-shadow:3px 3px 0 rgba(0,0,0,.15)}.sign.paper small{color:#9b7a3a}
+.sign.red{background:linear-gradient(#c8322a,#9e1f1a);color:#ffe08a;border-color:#e6b84a}.sign.red small{color:#ffd36a}
+.sign.green{background:linear-gradient(#1f5a3c,#123d28);color:#f8f1d8;border-color:#d4ab52}.sign.green small{color:#e9d08a}
+.dz{position:absolute;pointer-events:none;z-index:4}
+.dz svg{display:block;width:100%;height:auto;overflow:visible}
+.rug{height:30px;margin:26px calc(-1*max(4vw,16px)) 0;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,255,255,.25) 18px 20px),var(--rugc,#a8322a);border-top:4px solid var(--brass);border-bottom:4px solid var(--brass)}
+.editbtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(4vw,12px);z-index:5;display:inline-flex;align-items:center;gap:6px;background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:22px;padding:0 14px;min-height:40px;font:800 13px/1 "Be Vietnam Pro",sans-serif;cursor:pointer;box-shadow:2px 2px 0 rgba(0,0,0,.2)}
+#ldlg[hidden]{display:none}
+#ldlg{position:fixed;z-index:22;right:0;top:0;bottom:0;width:min(380px,100vw);background:var(--bg);color:var(--ink);border-left:2px solid var(--line);box-shadow:-8px 0 24px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 10px;border-bottom:1.5px solid var(--soft)}
+.lh b{font-size:19px}
+.ltabs{display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1.5px solid var(--soft);scrollbar-width:none}
+.ltabs button{flex:none;border:1.5px solid var(--soft);background:var(--bg);border-radius:18px;padding:0 12px;min-height:36px;font:700 13px/1 "Be Vietnam Pro",sans-serif;cursor:pointer;white-space:nowrap}
+.ltabs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lbody{flex:1;overflow-y:auto;padding:14px 16px 20px}
+.lbody h4{margin:16px 0 8px;font-size:13px;text-transform:uppercase;color:var(--mute);letter-spacing:.02em}
+.lbody h4:first-child{margin-top:0}
+.lfoot{display:flex;gap:8px;justify-content:space-between;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1.5px solid var(--soft)}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 button{border:1.5px solid var(--soft);background:var(--bg);border-radius:8px;padding:0 11px;min-height:38px;font:700 13px/1 "Be Vietnam Pro",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chips2 button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sw{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.sw button{width:30px;height:30px;border-radius:6px;border:2px solid rgba(0,0,0,.15);cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.sw input[type=color]{width:34px;height:32px;min-height:0;padding:0;border:1.5px solid var(--line);border-radius:6px;cursor:pointer}
+.patbtn{width:54px;height:54px;border-radius:8px;border:2px solid var(--soft);cursor:pointer;padding:0;background-size:auto}
+.patbtn[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--bg),0 0 0 1px var(--ink)}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.preset{border:2px solid var(--soft);border-radius:10px;overflow:hidden;cursor:pointer;padding:0;background:var(--bg);text-align:left;font:inherit;color:inherit}
+.preset .pp{height:74px;display:flex;align-items:flex-end;justify-content:center;gap:8px;padding-bottom:8px;position:relative}
+.preset .pp i{width:22px;height:40px;border-radius:11px 11px 2px 2px;border:3px solid rgba(0,0,0,.25)}
+.preset .pp em{position:absolute;top:8px;left:50%;transform:translateX(-50%);font:800 10px/1 "Be Vietnam Pro",sans-serif;font-style:normal;padding:3px 7px;border-radius:3px}
+.preset b{display:block;padding:7px 10px;font-size:13px}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--soft);font-size:14px}
+.lbody input[type=text]{width:100%}
+@media(max-width:600px){#ldlg{top:auto;left:0;width:100%;height:58vh;border-left:0;border-top:2px solid var(--line);border-radius:14px 14px 0 0}.editbtn span{display:none}}
 .show-s{display:none}
 @media(max-width:600px){.hero .blurb{-webkit-line-clamp:3;font-size:14px}.meta{text-align:left}.hero h1{font-size:22px}.au{font-size:15px}.stars{font-size:16px}.tabs button{font-size:11.5px;padding:0 3px}.tabs button:first-child,.tabs .ic{flex:0 0 42px}.form{grid-template-columns:minmax(0,1fr)}.dtop{grid-template-columns:96px minmax(0,1fr)}.pager .pg{min-width:70px;font-size:13px}.pager button{min-width:40px}.hide-s{display:none}.show-s{display:inline}}
 </style>
@@ -280,6 +325,7 @@ input:focus,textarea:focus{outline:3px solid var(--mute);outline-offset:0}
 <input type="file" id="file" accept="image/*" hidden>
 <div id="tdlg" hidden></div>
 <div id="sdlg" hidden></div>
+<div id="ldlg" hidden></div>
 <input type="file" id="wfile" accept="image/*" hidden>
 <input type="file" id="bfile" accept="application/json,.json" hidden>
 
@@ -541,29 +587,96 @@ function render(){
   if(lob){renderLobby();if(!$('menu').hidden)renderMenu();return}
   renderStatus();renderHero();if(!(searching&&document.activeElement&&document.activeElement.id==='q'))renderNav();renderShelf();if(!$('menu').hidden)renderMenu()}
 
+/* ---- lobby config ---- */
+const LOBBY_DEF={wall:'#efe5cf',pat:'damask',patc:'',wains:'wood',sign:'wood',signTop:'THƯ VIỆN',signMain:'SOLRA',shape:'arch',doorMode:'room',doorColor:'#8b5e3c',frameColor:'',doorColors:{},doorDeco:'none',hall:[],rug:'#a8322a'};
+const lob=()=>({...LOBBY_DEF,...(prefs.lobby||{}),doorColors:{...((prefs.lobby||{}).doorColors||{})},hall:[...(((prefs.lobby||{}).hall)||[])]});
+const lum=h=>{const m=/^#([0-9a-f]{6})$/i.exec(h||'');if(!m)return 1;const n=parseInt(m[1],16);return(0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255};
+const HALL_PATS={
+ none:{name:'Trơn',svg:()=>''},
+ damask:{name:'Hoa văn cổ',svg:c=>tile(90,90,`<g fill="none" stroke="${c}" stroke-width="1.4"><path d="M45 8C58 22 58 34 45 45C32 34 32 22 45 8ZM45 82C58 68 58 56 45 45C32 56 32 68 45 82ZM8 45C22 32 34 32 45 45C34 58 22 58 8 45ZM82 45C68 32 56 32 45 45C56 58 68 58 82 45Z"/><circle cx="45" cy="45" r="3"/><circle cx="0" cy="0" r="6"/><circle cx="90" cy="0" r="6"/><circle cx="0" cy="90" r="6"/><circle cx="90" cy="90" r="6"/></g>`)},
+ stripes:{name:'Sọc dọc',svg:c=>tile(40,10,`<rect x="0" y="0" width="14" height="10" fill="${c}"/><rect x="18" y="0" width="2" height="10" fill="${c}"/>`)},
+ dots:{name:'Chấm bi',svg:c=>tile(28,28,`<circle cx="7" cy="7" r="3" fill="${c}"/><circle cx="21" cy="21" r="3" fill="${c}"/>`)},
+ flowers:{name:'Hoa nhí',svg:c=>tile(70,70,`<g transform="translate(18 18)">${flower(c,5)}</g><g transform="translate(52 52) rotate(30)">${flower(c,4)}</g><circle cx="52" cy="16" r="2" fill="${c}"/><circle cx="16" cy="54" r="2" fill="${c}"/>`)},
+ mai:{name:'Hoa mai',svg:c=>tile(110,110,`<path d="M0 90C30 70 50 60 70 30M40 66C46 54 58 50 66 52" stroke="${c}" stroke-width="2" fill="none"/>${[[70,30],[52,48],[30,74],[86,92],[96,20]].map(([x,y],i)=>`<g transform="translate(${x} ${y}) rotate(${i*30})">${flower(c,6)}</g>`).join('')}`)},
+ stars:{name:'Sao',svg:c=>tile(80,80,`<path d="${STAR4}" transform="translate(20 22) scale(1.2)" fill="${c}"/><path d="${STAR4}" transform="translate(60 60) scale(.8)" fill="${c}"/><circle cx="62" cy="18" r="1.6" fill="${c}"/><circle cx="16" cy="64" r="1.6" fill="${c}"/>`)},
+ bricks:{name:'Gạch',svg:c=>tile(60,30,`<g fill="none" stroke="${c}" stroke-width="1.5"><path d="M0 .75H60M0 15.75H60M30 0V15M0 15V30M60 15V30"/></g>`)},
+ lattice:{name:'Mắt cáo',svg:c=>tile(48,48,`<g fill="none" stroke="${c}" stroke-width="1.3"><path d="M0 24L24 0L48 24L24 48Z"/></g><circle cx="24" cy="24" r="2" fill="${c}"/>`)},
+ waves:{name:'Sóng',svg:c=>tile(60,30,`<g fill="none" stroke="${c}" stroke-width="1.4">${[[0,30],[60,30],[30,15],[0,0],[60,0]].map(([x,y])=>[13,9,5].map(r=>`<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')).join('')}</g>`)}
+};
+const patColor=L=>L.patc||(lum(L.wall)<.5?'rgba(255,255,255,.13)':'rgba(110,76,40,.15)');
+const WALL_SW=['#efe5cf','#f6efe2','#ffffff','#f4f4f2','#f7e8ef','#e8f1f8','#e6efe0','#d9c3a0','#b3261e','#8a1c1c','#1f4d3a','#1f3b5c','#141c33','#2a1c10','#3a2f4f','#111111'];
+const DOOR_SW=['#8b5e3c','#5a3a22','#c97a40','#d9b48a','#f3ead8','#ffffff','#c8322a','#e0457b','#f4a7bb','#6b3fa0','#1f4e8c','#7ec8e3','#0f6b5c','#6aa457','#e2b64b','#33414f','#1c1c1c'];
+const SIGNS={wood:'Gỗ trầm',marble:'Đá cẩm thạch',gold:'Mạ vàng',neon:'Đèn neon',paper:'Giấy vẽ tay',red:'Đỏ Tết',green:'Xanh rêu'};
+const SHAPES={arch:['Vòm tròn','999px 999px 0 0'],low:['Vòm thấp','50% 50% 0 0 / 22% 22% 0 0'],rect:['Chữ nhật','8px 8px 0 0'],round:['Bo góc','28px 28px 0 0']};
+const DDECO={none:'Không',wreath:'Vòng hoa',bow:'Nơ hồng',lanterns:'Đèn lồng',lights:'Dây đèn',plants:'Chậu cây',garland:'Dây hoa'};
+const HDECO={chandelier:'Đèn chùm',bunting:'Dây cờ',lights:'Dây đèn sảnh',plants:'Cây cảnh',rug:'Thảm đỏ',lanterns:'Đèn lồng sảnh',stars:'Sao treo'};
+const LPRESETS={
+ classic:{name:'Cổ điển',set:{wall:'#efe5cf',pat:'damask',patc:'',wains:'wood',sign:'wood',shape:'arch',doorMode:'room',frameColor:'',doorDeco:'none',hall:['chandelier','plants'],doorColors:{}}},
+ tet:{name:'Tết',set:{wall:'#b3261e',pat:'mai',patc:'rgba(255,214,90,.35)',wains:'dark',sign:'gold',shape:'arch',doorMode:'one',doorColor:'#8a1c1c',frameColor:'#e2b64b',doorDeco:'lanterns',hall:['lanterns','bunting'],rug:'#e2b64b',doorColors:{}}},
+ xmas:{name:'Giáng sinh',set:{wall:'#1f4d3a',pat:'stars',patc:'rgba(255,255,255,.22)',wains:'dark',sign:'red',shape:'arch',doorMode:'one',doorColor:'#c8322a',frameColor:'#f3ead8',doorDeco:'wreath',hall:['lights','stars'],rug:'#c8322a',doorColors:{}}},
+ minimal:{name:'Tối giản',set:{wall:'#f4f4f2',pat:'none',patc:'',wains:'white',sign:'marble',shape:'rect',doorMode:'one',doorColor:'#ffffff',frameColor:'#1c1c1c',doorDeco:'none',hall:[],doorColors:{}}},
+ pastel:{name:'Mộng mơ pastel',set:{wall:'#f7e8ef',pat:'flowers',patc:'rgba(224,69,123,.18)',wains:'white',sign:'paper',shape:'low',doorMode:'room',frameColor:'#f3ead8',doorDeco:'bow',hall:['bunting','plants'],doorColors:{manga:'#f4a7bb',novel:'#e2b64b',science:'#7ec8e3',history:'#d9b48a',kids:'#6aa457',vn:'#c97a40'}}},
+ night:{name:'Đêm sao',set:{wall:'#141c33',pat:'stars',patc:'rgba(243,212,122,.35)',wains:'dark',sign:'neon',shape:'arch',doorMode:'one',doorColor:'#33414f',frameColor:'#4b4f72',doorDeco:'lights',hall:['lights','stars'],doorColors:{}}},
+ garden:{name:'Vườn xanh',set:{wall:'#e6efe0',pat:'lattice',patc:'rgba(47,107,58,.22)',wains:'white',sign:'green',shape:'round',doorMode:'one',doorColor:'#2e6b2f',frameColor:'#f3ead8',doorDeco:'garland',hall:['plants','bunting'],doorColors:{}}},
+ ocean:{name:'Biển xanh',set:{wall:'#e8f1f8',pat:'waves',patc:'rgba(31,95,134,.2)',wains:'white',sign:'marble',shape:'arch',doorMode:'one',doorColor:'#1f4e8c',frameColor:'#ffffff',doorDeco:'none',hall:['bunting'],doorColors:{}}}
+};
+const POT='M-12 0H12L9 22H-9Z';
+const DSVG={
+ wreath:()=>`<svg viewBox="-30 -30 60 64"><g>${[...Array(16)].map((_,i)=>`<ellipse cx="0" cy="-20" rx="5" ry="9" fill="${i%2?'#2e6b2f':'#4f8a43'}" transform="rotate(${i*22.5})"/>`).join('')}${[0,90,180,270,45,225].map(a=>`<circle cx="0" cy="-19" r="2.6" fill="#c8322a" transform="rotate(${a+10})"/>`).join('')}</g><path d="M0 16L-10 30L-4 30L0 22L4 30L10 30Z" fill="#c8322a"/><path d="M0 16C-12 8-14 22 0 18C14 22 12 8 0 16Z" fill="#e0453a"/></svg>`,
+ bow:()=>`<svg viewBox="-30 -14 60 40"><path d="M0 0C-10-14-28-10-24 4C-20 14-6 6 0 0ZM0 0C10-14 28-10 24 4C20 14 6 6 0 0Z" fill="#f4a7bb" stroke="#e0457b" stroke-width="1.5"/><path d="M-2 2L-10 24L-4 22L0 12L4 22L10 24L2 2Z" fill="#ec8fa8"/><circle r="4.5" fill="#e0457b"/></svg>`,
+ lantern:()=>`<svg viewBox="-14 -6 28 66"><path d="M0-6V6" stroke="#e2b64b" stroke-width="1.5"/><rect x="-7" y="5" width="14" height="4" rx="1" fill="#e2b64b"/><ellipse cx="0" cy="24" rx="13" ry="16" fill="#d8322a"/><path d="M-6 10Q-10 24-6 38M6 10Q10 24 6 38M0 8V40" stroke="#a51f1a" stroke-width="1.2" fill="none"/><rect x="-7" y="38" width="14" height="4" rx="1" fill="#e2b64b"/><path d="M-3 42V58M0 42V60M3 42V58" stroke="#e2b64b" stroke-width="1.2"/></svg>`,
+ lights:()=>`<svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M2 4Q50 34 98 4" stroke="#333" stroke-width="1" fill="none"/>${[...Array(9)].map((_,i)=>{const t=(i+.5)/9,x=2+96*t,y=4+30*2*t*(1-t)*1;return `<ellipse cx="${x}" cy="${y+3}" rx="2.3" ry="3.4" fill="${['#ffd54a','#ff6b6b','#6bd1ff','#8be36b','#ff9de2'][i%5]}"/>`}).join('')}</svg>`,
+ plant:()=>`<svg viewBox="-20 -46 40 70">${[[-30,'#4f8a43',-38],[0,'#6aa457',-44],[30,'#4f8a43',-38],[-14,'#7cb866',-30],[14,'#7cb866',-30]].map(([a,f,l])=>`<path d="M0 0C-6 ${l*.4} -6 ${l*.8} 0 ${l}C6 ${l*.8} 6 ${l*.4} 0 0Z" fill="${f}" transform="rotate(${a})"/>`).join('')}<path d="${POT}" fill="#c46a3c"/><rect x="-14" y="-3" width="28" height="6" rx="1" fill="#d98257"/></svg>`,
+ garland:()=>`<svg viewBox="0 0 100 26" preserveAspectRatio="none"><path d="M2 2Q50 30 98 2" stroke="#4f8a43" stroke-width="3" fill="none"/>${[...Array(8)].map((_,i)=>{const t=(i+.5)/8,x=2+96*t,y=2+56*t*(1-t);return `<g transform="translate(${x} ${y})">${flower(['#f4a7bb','#fff','#f6c453'][i%3],3.2)}</g>`}).join('')}</svg>`,
+ chandelier:()=>`<svg viewBox="-40 0 80 80"><path d="M0 0V22" stroke="#c9a24a" stroke-width="2"/><ellipse cx="0" cy="26" rx="8" ry="5" fill="#c9a24a"/><path d="M-30 40Q-30 30 0 28Q30 30 30 40" stroke="#c9a24a" stroke-width="2.5" fill="none"/><path d="M-16 44Q-16 32 0 30Q16 32 16 44" stroke="#c9a24a" stroke-width="2" fill="none"/>${[-30,-16,0,16,30].map(x=>`<rect x="${x-2}" y="${x===0?32:x%30?44:40}" width="4" height="9" fill="#fbf3dc"/><ellipse cx="${x}" cy="${(x===0?32:x%30?44:40)-3}" rx="2.4" ry="4" fill="#ffcf5a"/><ellipse cx="${x}" cy="${(x===0?32:x%30?44:40)-3}" rx="7" ry="8" fill="#ffd77a" opacity=".25"/>`).join('')}<path d="M-8 56L0 70L8 56Z" fill="#e8d9a8" opacity=".9"/></svg>`,
+ bunting:()=>`<svg viewBox="0 0 200 30" preserveAspectRatio="none"><path d="M0 2Q100 22 200 2" stroke="#7a5430" stroke-width="1" fill="none"/>${[...Array(14)].map((_,i)=>{const t=(i+.5)/14,x=200*t,y=2+40*t*(1-t);return `<path d="M${x-5} ${y}L${x+5} ${y}L${x} ${y+12}Z" fill="${['#e0457b','#e2b64b','#2b7bd0','#6aa457','#e2703a'][i%5]}"/>`}).join('')}</svg>`,
+ hlights:()=>`<svg viewBox="0 0 200 26" preserveAspectRatio="none"><path d="M0 2Q50 22 100 2Q150 22 200 2" stroke="#444" stroke-width=".8" fill="none"/>${[...Array(20)].map((_,i)=>{const t=(i+.5)/20,u=(t*2)%1,x=200*t,y=2+40*u*(1-u);return `<ellipse cx="${x}" cy="${y+3}" rx="1.6" ry="2.6" fill="${['#ffd54a','#ff6b6b','#6bd1ff','#8be36b','#ff9de2'][i%5]}"/>`}).join('')}</svg>`,
+ hstar:()=>`<svg viewBox="-12 0 24 60"><path d="M0 0V34" stroke="#e2b64b" stroke-width="1"/><path d="M0 30L4 40L14 41L6 47L9 57L0 51L-9 57L-6 47L-14 41L-4 40Z" fill="#f3d47a"/></svg>`
+};
+function hallDeco(L){const h=new Set(L.hall);let o='';
+  if(h.has('chandelier'))o+=`<div class="hdeco" style="left:6%;top:0;width:min(120px,18vw)">${DSVG.chandelier()}</div><div class="hdeco" style="right:6%;top:0;width:min(120px,18vw)">${DSVG.chandelier()}</div>`;
+  if(h.has('bunting'))o+=`<div class="hdeco" style="left:0;right:0;top:0;height:40px">${DSVG.bunting().replace('<svg','<svg style="width:100%;height:100%"')}</div>`;
+  if(h.has('lights'))o+=`<div class="hdeco" style="left:0;right:0;top:${h.has('bunting')?'30px':'0'};height:34px">${DSVG.hlights().replace('<svg','<svg style="width:100%;height:100%"')}</div>`;
+  if(h.has('lanterns'))o+=[8,22,78,92].map((x,i)=>`<div class="hdeco" style="left:${x}%;top:0;width:${i%3?34:42}px;transform:translateX(-50%)">${DSVG.lantern()}</div>`).join('');
+  if(h.has('stars'))o+=[14,30,70,86].map((x,i)=>`<div class="hdeco" style="left:${x}%;top:${i%2?0:-12}px;width:26px">${DSVG.hstar()}</div>`).join('');
+  if(h.has('plants'))o+=`<div class="hdeco" style="left:max(4vw,10px);bottom:0;width:min(90px,16vw)">${DSVG.plant()}</div><div class="hdeco" style="right:max(4vw,10px);bottom:0;width:min(90px,16vw)">${DSVG.plant()}</div>`;
+  return o}
+function doorDeco(k){switch(k){
+  case'wreath':return `<div class="dz" style="left:34%;width:32%;top:9%">${DSVG.wreath()}</div>`;
+  case'bow':return `<div class="dz" style="left:30%;width:40%;top:-4%">${DSVG.bow()}</div>`;
+  case'lanterns':return `<div class="dz" style="left:-9%;width:18%;top:4%">${DSVG.lantern()}</div><div class="dz" style="right:-9%;width:18%;top:4%">${DSVG.lantern()}</div>`;
+  case'lights':return `<div class="dz" style="left:2%;right:2%;top:-3%">${DSVG.lights()}</div>`;
+  case'garland':return `<div class="dz" style="left:0;right:0;top:-2%">${DSVG.garland()}</div>`;
+  case'plants':return `<div class="dz" style="left:-16%;width:28%;bottom:44px">${DSVG.plant()}</div><div class="dz" style="right:-16%;width:28%;bottom:44px">${DSVG.plant()}</div>`;
+  default:return ''}}
+function hallVars(L){const pc=patColor(L),ps=(HALL_PATS[L.pat]||HALL_PATS.none).svg(pc),dark=lum(L.wall)<.5;
+  const w=L.wains==='dark'?['#3a2818','#4a3320']:L.wains==='white'?['#e9e4da','#f6f3ec']:L.wains==='none'?['transparent','transparent']:['#7b5232','#8e6340'];
+  return esc(`--hall:${L.wall};--hallink:${dark?'#f6efe2':'#2a1c10'};--damaskimg:${ps?svgUrl(ps):'none'};--wains:${w[0]};--wains2:${w[1]};--rugc:${L.rug||'#a8322a'};--dr:${SHAPES[L.shape][1]};--dri:${SHAPES[L.shape][1]}`)}
+
 /* ---- lobby ---- */
 let lq='';
 function doorStyle(room){const sk=SKINS[room.skin]||SKINS.paper;const custom=room.wall?'/_blob/'+encodeURIComponent(room.wall):(room.wallData&&String(room.wallData).startsWith('data:image/')?room.wallData:'');
-  return esc(`--wallc:${sk.wallc||'#f4f1ea'};--wall:${custom?`url("${custom}")`:sk.wall?svgUrl(WALLS[sk.wall]()):'none'};--w1:${sk.wood[0]};--w2:${sk.wood[1]}`)+(custom?';background-size:cover':'')}
+  const L=lob(),dc=L.doorColors[room.id]||(L.doorMode==='one'?L.doorColor:'');
+  return esc(`--wallc:${sk.wallc||'#f4f1ea'};--wall:${custom?`url("${custom}")`:sk.wall?svgUrl(WALLS[sk.wall]()):'none'};--w1:${sk.wood[0]};--w2:${sk.wood[1]}${dc?`;--leafc:${dc}`:''}${L.frameColor?`;--framec:${L.frameColor}`:''}`)+(custom?';background-size:cover':'')}
 function renderLobby(){
   const v=Object.values(items),ow=v.reduce((t,s)=>t+s.owned.length,0),rd=v.reduce((t,s)=>t+s.read.length,0);
   const h=new Date().getHours(),hi=h<11?'Chào buổi sáng':h<14?'Chào buổi trưa':h<18?'Chào buổi chiều':'Chào buổi tối';
-  const focused=document.activeElement&&document.activeElement.id==='lq';
+  const focused=document.activeElement&&document.activeElement.id==='lq',L=lob(),dd=doorDeco(L.doorDeco);
   const doors=rooms().map(room=>{const inR=v.filter(s=>roomOf(s)===room.id),o=inR.reduce((t,s)=>t+s.owned.length,0),r=inR.reduce((t,s)=>t+s.read.length,0);
     const sp=inR.slice().sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)).slice(0,6);
     const spines=(sp.length?sp:[null,null,null,null]).map((s,i)=>s?`<i style="height:${38+((s.title.length*7+i*11)%26)}%;background-color:${esc(s.color||'#33414f')};${patBg(s.pattern)}"></i>`:`<i class="ph" style="height:${40+i*6}%"></i>`).join('');
-    return `<button class="door" data-room="${esc(room.id)}" aria-label="Vào ${esc(room.name)}"><div class="arch" style="${doorStyle(room)}"><div class="inside"><div class="minishelf" style="height:46%">${spines}${ornFor(SKINS[room.skin]?room.skin:'paper',0)}</div></div><div class="leaf"><span class="knob"></span></div></div><div class="mat"></div>
+    return `<button class="door" data-room="${esc(room.id)}" aria-label="Vào ${esc(room.name)}"><div class="arch" style="${doorStyle(room)}"><div class="inside"><div class="minishelf" style="height:46%">${spines}${ornFor(SKINS[room.skin]?room.skin:'paper',0)}</div></div><div class="leaf"><span class="knob"></span></div>${dd}</div><div class="mat"></div>
       <div class="plaque"><b>${esc(room.name)}</b><small>${inR.length} đầu sách · ${fmt(o)} cuốn${o?` · đọc ${Math.round(r/o*100)}%`:''}</small></div></button>`}).join('');
   let res='';
   if(lq.trim()){const t=lq.trim().toLowerCase();const hits=Object.entries(items).map(([id,s])=>({id,...s})).filter(s=>[s.title,s.author,s.publisher,s.genres].join(' ').toLowerCase().includes(t)).slice(0,30);
     res=`<div class="results"><div class="list" style="padding:0">${hits.length?hits.map(s=>`<button class="row" data-id="${esc(s.id)}">${cover(s)}<div><b${tf(s)}>${esc(s.title)}</b><span class="au">${esc(s.author||'')}</span><span class="tag">${esc((rooms().find(x=>x.id===roomOf(s))||{}).name||'')}</span><p>${esc(blurb(s))}</p></div></button>`).join(''):'<div class="empty" style="padding:28px">Không tìm thấy trong thư viện.</div>'}</div></div>`}
-  $('lobby').innerHTML=`<div class="hall"><div class="hall-top"><div class="sign"><small>THƯ VIỆN</small><b>SOLRA</b></div>
+  $('lobby').innerHTML=`<div class="hall" style="${hallVars(L)}"><div class="hall-top">${hallDeco(L)}<button class="editbtn" data-act="lobbyedit" aria-label="Trang trí sảnh">${ICON.brush}<span>Trang trí sảnh</span></button><div class="sign ${esc(L.sign)}"><small>${esc(L.signTop)}</small><b>${esc(L.signMain)}</b></div>
     <p class="greet">${hi}. ${mode==='load'?'Đang mở cửa thư viện…':v.length?'Hôm nay bạn muốn ghé phòng nào?':'Thư viện còn trống, hãy bước vào một phòng và đặt cuốn sách đầu tiên.'}</p>
     <div class="hstats"><span><b>${v.length}</b> đầu sách</span><span><b>${fmt(ow)}</b> cuốn trên kệ</span><span><b>${ow?Math.round(rd/ow*100):0}%</b> đã đọc</span><span><b>${rooms().length}</b> phòng</span><button class="backbtn" data-act="spend" style="text-decoration:underline;color:inherit">Tháng này đã tiêu <b style="margin-left:4px">${vnd(monthSpend(today().slice(0,7)))}</b></button></div>
     <label class="hsearch">${ICON.search}<input id="lq" type="search" placeholder="Tìm trong cả thư viện…" value="${esc(lq)}" aria-label="Tìm trong cả thư viện"></label></div>
     ${res}
     <div class="corridor"><div class="doors">${doors}<button class="door new" data-act="rooms" aria-label="Thêm hoặc sắp xếp phòng"><div class="arch"><div class="inside">+</div></div><div class="plaque" style="background:none;box-shadow:none;color:inherit"><b>Thêm phòng</b><small>Đổi tên, sắp xếp</small></div></button>
-    ${v.length?'':'<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" data-act="sample">Xem thử với dữ liệu mẫu</button></div>'}</div><div class="wainscot"></div></div></div>`;
+    ${v.length?'':'<div style="grid-column:1/-1;text-align:center"><button class="btn ghost" data-act="sample">Xem thử với dữ liệu mẫu</button></div>'}</div>${L.hall.includes('rug')?'<div class="rug"></div>':''}<div class="wainscot"${L.wains==='none'?' hidden':''}></div></div></div>`;
   if(focused){const i=$('lq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}
 }
 function setRoute(r){const nr=rooms().some(x=>x.id===r)?r:'lobby';if(nr===route)return;route=nr;page=0;searching=false;q='';heroId=null;closeMenu();applySkin();render();window.scrollTo(0,0);
@@ -573,6 +686,49 @@ addEventListener('hashchange',()=>setRoute(fromHash()));
 function enterRoom(id,btn){const go=()=>{try{location.hash='phong-'+id}catch(e){setRoute(id)};if(fromHash()!==id)setRoute(id)};
   if(btn&&!matchMedia('(prefers-reduced-motion: reduce)').matches){btn.classList.add('opening');setTimeout(go,420)}else go()}
 function toLobby(){if(location.hash){try{history.back()}catch(e){}setTimeout(()=>{if(route!=='lobby'){try{location.hash=''}catch(e){}setRoute('lobby')}},120)}else setRoute('lobby')}
+
+/* ---- lobby editor ---- */
+let le=null,leT=null;
+function openLobbyEdit(){le={tab:'presets',undo:JSON.stringify(prefs.lobby||{})};drawLobbyEdit();$('ldlg').hidden=false;document.body.classList.add('editing')}
+function setLob(patch){prefs.lobby={...lob(),...patch};renderLobby();drawLobbyEdit();clearTimeout(leT);leT=setTimeout(()=>savePrefs(),500)}
+function drawLobbyEdit(){if(!le)return;const L=lob(),T=le.tab;
+  const tabs=[['presets','Mẫu'],['wall','Nền sảnh'],['sign','Biển hiệu'],['doors','Cửa'],['decor','Trang trí']];
+  const swatches=(list,cur,key)=>`<div class="sw">${list.map(c=>`<button data-lset="${key}" data-val="${c}" style="background:${c}" aria-pressed="${cur===c}" aria-label="${c}"></button>`).join('')}<input type="color" data-lcolor="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur)?cur:'#8b5e3c'}" aria-label="Chọn màu bất kỳ"></div>`;
+  let b='';
+  if(T==='presets')b=`<h4>Chọn một mẫu có sẵn</h4><div class="presets">${Object.entries(LPRESETS).map(([k,p])=>{const x=p.set,dc=x.doorMode==='one'?x.doorColor:'#8b5e3c',ps=(HALL_PATS[x.pat]||HALL_PATS.none).svg(x.patc||(lum(x.wall)<.5?'rgba(255,255,255,.15)':'rgba(110,76,40,.18)'));
+    return `<button class="preset" data-preset="${k}"><div class="pp" style="background-color:${x.wall};${ps?esc('background-image:'+svgUrl(ps)):''}"><em class="sign ${x.sign}" style="position:absolute">SOLRA</em>${[0,1,2].map(i=>`<i style="background:${x.doorColors&&Object.values(x.doorColors)[i]||dc};border-color:${x.frameColor||'rgba(0,0,0,.25)'};border-radius:${x.shape==='rect'?'3px 3px 2px 2px':x.shape==='round'?'7px 7px 2px 2px':'11px 11px 2px 2px'}"></i>`).join('')}</div><b>${p.name}</b></button>`}).join('')}</div><p class="hint" style="margin-top:12px">Chọn mẫu rồi tinh chỉnh tiếp ở các tab bên cạnh.</p>`;
+  if(T==='wall')b=`<h4>Màu nền sảnh</h4>${swatches(WALL_SW,L.wall,'wall')}
+    <h4>Hoạ tiết giấy dán tường</h4><div class="sw">${Object.entries(HALL_PATS).map(([k,p])=>{const sv=p.svg(patColor(L));return `<button class="patbtn" data-lset="pat" data-val="${k}" aria-pressed="${L.pat===k}" title="${p.name}" aria-label="${p.name}" style="background-color:${L.wall};${sv?esc('background-image:'+svgUrl(sv)):''}"></button>`}).join('')}</div>
+    <h4>Độ đậm hoạ tiết</h4><div class="chips2">${[['','Tự động'],['rgba(255,255,255,.3)','Trắng'],['rgba(0,0,0,.12)','Tối nhạt'],['rgba(110,76,40,.3)','Nâu'],['rgba(201,162,74,.45)','Vàng ánh kim'],['rgba(224,69,123,.3)','Hồng']].map(([v,n])=>`<button data-lset="patc" data-val="${v}" aria-pressed="${L.patc===v}">${n}</button>`).join('')}</div>
+    <h4>Ốp chân tường</h4><div class="chips2">${[['wood','Gỗ nâu'],['dark','Gỗ tối'],['white','Sơn trắng'],['none','Không ốp']].map(([v,n])=>`<button data-lset="wains" data-val="${v}" aria-pressed="${L.wains===v}">${n}</button>`).join('')}</div>`;
+  if(T==='sign')b=`<h4>Chữ trên biển</h4><label class="hint">Dòng nhỏ<input type="text" id="le_top" value="${esc(L.signTop)}" maxlength="30"></label><label class="hint" style="display:block;margin-top:8px">Tên lớn<input type="text" id="le_main" value="${esc(L.signMain)}" maxlength="24"></label>
+    <h4>Kiểu biển hiệu</h4><div class="chips2">${Object.entries(SIGNS).map(([k,n])=>`<button data-lset="sign" data-val="${k}" aria-pressed="${L.sign===k}"><span class="sign ${k}" style="padding:2px 6px;border-width:2px;font-size:10px;border-radius:3px;box-shadow:none">Aa</span>${n}</button>`).join('')}</div>`;
+  if(T==='doors')b=`<h4>Kiểu cửa</h4><div class="chips2">${Object.entries(SHAPES).map(([k,[n]])=>`<button data-lset="shape" data-val="${k}" aria-pressed="${L.shape===k}">${n}</button>`).join('')}</div>
+    <h4>Màu cánh cửa</h4><div class="chips2"><button data-lset="doorMode" data-val="room" aria-pressed="${L.doorMode==='room'}">Theo giao diện từng phòng</button><button data-lset="doorMode" data-val="one" aria-pressed="${L.doorMode==='one'}">Một màu chung</button></div>
+    ${L.doorMode==='one'?`<div style="margin-top:8px">${swatches(DOOR_SW,L.doorColor,'doorColor')}</div>`:''}
+    <h4>Màu khung cửa</h4><div class="sw"><button data-lset="frameColor" data-val="" aria-pressed="${!L.frameColor}" style="background:linear-gradient(135deg,#8b5e3c 50%,#c9a24a 50%)" aria-label="Theo phòng" title="Theo phòng"></button>${DOOR_SW.map(c=>`<button data-lset="frameColor" data-val="${c}" style="background:${c}" aria-pressed="${L.frameColor===c}" aria-label="${c}"></button>`).join('')}<input type="color" data-lcolor="frameColor" value="${L.frameColor||'#c9a24a'}" aria-label="Chọn màu khung"></div>
+    <h4>Trang trí trên cửa</h4><div class="chips2">${Object.entries(DDECO).map(([k,n])=>`<button data-lset="doorDeco" data-val="${k}" aria-pressed="${L.doorDeco===k}">${n}</button>`).join('')}</div>
+    <h4>Màu riêng từng cửa</h4>${rooms().map(r=>`<div class="drow"><span>${esc(r.name)}</span><span class="sw"><input type="color" data-dcolor="${esc(r.id)}" value="${L.doorColors[r.id]||(L.doorMode==='one'?L.doorColor:((SKINS[r.skin]||SKINS.paper).wood[1]))}" aria-label="Màu cửa ${esc(r.name)}">${L.doorColors[r.id]?`<button class="btn ghost small" data-dreset="${esc(r.id)}" style="width:auto;height:auto">Bỏ</button>`:''}</span></div>`).join('')}`;
+  if(T==='decor')b=`<h4>Đồ trang trí sảnh (chọn nhiều)</h4><div class="chips2">${Object.entries(HDECO).map(([k,n])=>`<button data-hdeco="${k}" aria-pressed="${L.hall.includes(k)}">${n}</button>`).join('')}</div>
+    ${L.hall.includes('rug')?`<h4>Màu thảm</h4>${swatches(['#a8322a','#1f4e8c','#2e6b2f','#6b3fa0','#e2b64b','#33414f'],L.rug,'rug')}`:''}
+    <h4>Trang trí trên cửa</h4><div class="chips2">${Object.entries(DDECO).map(([k,n])=>`<button data-lset="doorDeco" data-val="${k}" aria-pressed="${L.doorDeco===k}">${n}</button>`).join('')}</div>`;
+  $('ldlg').innerHTML=`<div class="lh"><b>Trang trí sảnh</b><button class="btn small" data-le="done">Xong</button></div><div class="ltabs">${tabs.map(([k,n])=>`<button data-letab="${k}" aria-pressed="${T===k}">${n}</button>`).join('')}</div><div class="lbody">${b}</div>
+    <div class="lfoot"><button class="btn ghost small" data-le="undo">Hoàn tác</button><button class="btn ghost small" data-le="reset">Về mặc định</button></div>`;
+}
+$('ldlg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!le)return;const L=lob();
+  if(b.dataset.letab){const st=$('ldlg').querySelector('.lbody');le.tab=b.dataset.letab;drawLobbyEdit();return}
+  if(b.dataset.le==='done'){$('ldlg').hidden=true;le=null;document.body.classList.remove('editing');clearTimeout(leT);savePrefs();return}
+  if(b.dataset.le==='undo'){try{prefs.lobby=JSON.parse(le.undo)}catch(x){}setLob({});return}
+  if(b.dataset.le==='reset'){prefs.lobby={};setLob({});return}
+  if(b.dataset.preset){const keep={signTop:L.signTop,signMain:L.signMain};prefs.lobby={...LOBBY_DEF,...LPRESETS[b.dataset.preset].set,...keep};setLob({});toast('Đã áp dụng mẫu '+LPRESETS[b.dataset.preset].name);return}
+  if(b.dataset.lset){const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({[b.dataset.lset]:b.dataset.val});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
+  if(b.dataset.hdeco){const h=new Set(L.hall);h.has(b.dataset.hdeco)?h.delete(b.dataset.hdeco):h.add(b.dataset.hdeco);const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({hall:[...h]});$('ldlg').querySelector('.lbody').scrollTop=sc;return}
+  if(b.dataset.dreset){const dc={...L.doorColors};delete dc[b.dataset.dreset];const sc=$('ldlg').querySelector('.lbody').scrollTop;setLob({doorColors:dc});$('ldlg').querySelector('.lbody').scrollTop=sc;return}});
+$('ldlg').addEventListener('input',e=>{const t=e.target,L=lob(),sc=$('ldlg').querySelector('.lbody').scrollTop;
+  if(t.id==='le_top'||t.id==='le_main'){prefs.lobby={...L,[t.id==='le_top'?'signTop':'signMain']:t.value};renderLobby();clearTimeout(leT);leT=setTimeout(()=>savePrefs(),700);return}
+  if(t.dataset.lcolor){prefs.lobby={...L,[t.dataset.lcolor]:t.value};renderLobby();clearTimeout(leT);leT=setTimeout(()=>{savePrefs()},700);return}
+  if(t.dataset.dcolor){prefs.lobby={...L,doorColors:{...L.doorColors,[t.dataset.dcolor]:t.value}};renderLobby();clearTimeout(leT);leT=setTimeout(()=>savePrefs(),700)}});
+$('ldlg').addEventListener('change',e=>{if(e.target.dataset.lcolor||e.target.dataset.dcolor){const sc=$('ldlg').querySelector('.lbody').scrollTop;drawLobbyEdit();$('ldlg').querySelector('.lbody').scrollTop=sc}});
 
 /* ---- rooms manager ---- */
 let rdraft=null;
@@ -661,6 +817,7 @@ function renderMenu(){
     <button class="mi" data-act="add">${ICON.plus}Thêm mới</button>
     ${curRoom()?`<button class="mi" data-act="skin">${ICON.brush}Giao diện phòng<small>${esc((SKINS[curRoom().skin]||SKINS.paper).name)}</small></button>`:''}
     <button class="mi" data-act="rooms">${ICON.shelf}Các phòng</button>
+    ${curRoom()?'':`<button class="mi" data-act="lobbyedit">${ICON.brush}Trang trí sảnh</button>`}
     <button class="mi" data-act="spend">${ICON.coin}Chi tiêu mua sách<small>${esc(money(monthSpend(today().slice(0,7))))} tháng này</small></button>
     <button class="mi" data-act="xlsx">${ICON.sheet}Xuất Excel</button>
     <button class="mi" data-act="backup">${ICON.box}Sao lưu ra file</button>
@@ -807,6 +964,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-id]');if(g)return open(g.dataset.id);
   const a=e.target.closest('[data-act]');if(!a)return;const act=a.dataset.act;
   if(act==='lobby')toLobby();
+  if(act==='lobbyedit'){closeMenu();openLobbyEdit()}
   if(act==='rooms'){closeMenu();openRooms()}
   if(act==='backup'){closeMenu();backup()}
   if(act==='restore'){closeMenu();$('bfile').click()}

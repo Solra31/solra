@@ -4,7 +4,8 @@ Thư viện cá nhân để theo dõi tủ manga và sách. Mở app là bước
 
 ## Tính năng
 
-- Sảnh chính với các cửa vòm dẫn vào từng phòng. Có thể đổi tên, thêm, xoá và sắp xếp phòng.
+- Sảnh chính với các cửa dẫn vào từng phòng. Có thể đổi tên, thêm, xoá và sắp xếp phòng.
+- **Trang trí sảnh**: 8 mẫu có sẵn (Cổ điển, Tết, Giáng sinh, Tối giản, Pastel, Đêm sao, Vườn xanh, Biển xanh), màu nền và 10 hoạ tiết giấy dán tường, biển hiệu (chữ và 7 kiểu), kiểu cửa, màu cánh và khung cửa (chung hoặc riêng từng cửa), đồ trang trí trên cửa và trong sảnh.
 - Mỗi phòng có giao diện riêng: hình nền, đồ trang trí trên kệ, màu gỗ (10 giao diện).
 - Ba kiểu xem: lưới bìa, danh sách, gáy sách trên kệ.
 - Theo dõi từng tập: đã có, đã đọc, còn thiếu. Có đánh giá sao, thể loại, giá bìa và ghi chú.
