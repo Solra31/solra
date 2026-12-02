@@ -30,8 +30,11 @@ Cần JDK 11 trở lên và Android SDK có `platforms;android-34` và `build-to
 
 ```bash
 export ANDROID_HOME=/đường/dẫn/tới/android-sdk
+export R8_JAR=/đường/dẫn/tới/r8-8.5.35.jar   # cần khi dùng JDK 21: d8 của build-tools 34 bị lỗi với lớp lồng
 cd android && ./build.sh
 ```
+
+File `r8-8.5.35.jar` tải từ Google Maven: `https://dl.google.com/android/maven2/com/android/tools/r8/8.5.35/r8-8.5.35.jar`.
 
 Script sẽ tạo `android/SOLRA.apk`. Lần đầu chạy, nó tạo file ký `solra.keystore`. Hãy giữ file này (không đưa lên Git) để các bản cập nhật sau cài đè được lên bản cũ.
 
