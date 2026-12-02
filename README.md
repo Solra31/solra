@@ -43,4 +43,6 @@ Script sẽ tạo `android/SOLRA.apk`. Lần đầu chạy, nó tạo file ký `
 
 ## Dữ liệu
 
-App Android lưu dữ liệu ngay trên điện thoại. Bản web trên claude.ai lưu theo tài khoản claude.ai. Muốn chuyển dữ liệu giữa hai bản, dùng **☰ → Sao lưu ra file** rồi **Khôi phục từ file**.
+App Android lưu dữ liệu ngay trên điện thoại bằng IndexedDB (sức chứa theo dung lượng trống của máy, thường hàng GB). Từ bản 1.4, dữ liệu cũ trong localStorage tự chuyển sang khi mở app. Bản web trên claude.ai lưu theo tài khoản claude.ai, ảnh lưu trong kho file của artifact.
+
+Muốn chuyển dữ liệu giữa hai bản, dùng **☰ → Sao lưu ra file** rồi **Khôi phục từ file**. File sao lưu (bản 2) chứa cả ảnh bìa, ảnh nền phòng và hình trang trí sảnh. Xem dung lượng đã dùng ở **☰ → Dung lượng đã dùng**.
