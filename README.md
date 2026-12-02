@@ -7,9 +7,11 @@ Thư viện cá nhân để theo dõi tủ manga và sách. Mở app là bước
 - Sảnh chính với các cửa vòm dẫn vào từng phòng. Có thể đổi tên, thêm, xoá và sắp xếp phòng.
 - Mỗi phòng có giao diện riêng: hình nền, đồ trang trí trên kệ, màu gỗ (10 giao diện).
 - Ba kiểu xem: lưới bìa, danh sách, gáy sách trên kệ.
-- Theo dõi từng tập: đã có, đã đọc, còn thiếu. Có đánh giá sao, thể loại, giá và ghi chú.
+- Theo dõi từng tập: đã có, đã đọc, còn thiếu. Có đánh giá sao, thể loại, giá bìa và ghi chú.
+- Ghi giá mua thực tế và ngày mua cho từng tập (khi có mã giảm giá), có nút giảm nhanh -10% đến -50%.
+- Trang **Chi tiêu mua sách**: tổng tiền theo tháng, biểu đồ 12 tháng, số tiền tiết kiệm, ngân sách tháng, chi tiêu theo phòng.
 - Ảnh bìa thật, hoặc bìa tự tạo với 20 màu, 8 hoạ tiết và 14 phông chữ tiếng Việt.
-- Xuất Excel (trang Manga, Sách, Tổng hợp). Sao lưu và khôi phục bằng file JSON.
+- Xuất Excel (trang Manga, Sách, Tổng hợp, Lịch sử mua). Sao lưu và khôi phục bằng file JSON.
 
 ## Cấu trúc
 
