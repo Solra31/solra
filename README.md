@@ -19,11 +19,19 @@ Thư viện cá nhân để theo dõi tủ manga và sách. Mở app là bước
 - Tập mua từ trước khi dùng app có thể đánh dấu **"Không nhớ ngày mua"**: vẫn tính vào tổng chi, không tính vào tháng nào.
 - Xuất Excel (trang Manga, Sách, Tổng hợp, Lịch sử mua). Sao lưu và khôi phục bằng file JSON.
 
+## Dùng ngay trên web (không cần tài khoản)
+
+**https://solra31.github.io/solra/** (GitHub Pages, phục vụ từ thư mục `docs/`)
+
+Dữ liệu lưu trong trình duyệt của từng máy (IndexedDB), chạy được khi không có mạng, và cài được lên màn hình chính như một app. Nhớ sao lưu định kỳ: xoá dữ liệu trình duyệt sẽ xoá luôn thư viện.
+
 ## Cấu trúc
 
 | Thư mục | Nội dung |
 |---|---|
-| `web/solra.html` | Giao diện SOLRA (bản chạy trên claude.ai) |
+| `web/solra.html` | Mã nguồn giao diện SOLRA (bản gốc, cũng là bản chạy trên claude.ai) |
+| `docs/` | Bản web độc lập cho GitHub Pages (tạo bằng `scripts/build-site.sh`) |
+| `scripts/build-site.sh` | Tạo `docs/` và `android/assets/` từ `web/solra.html` |
 | `android/` | App Android dạng WebView, chạy offline |
 | `android/assets/index.html` | Bản giao diện đóng gói trong app |
 | `android/src/` | `MainActivity.java`: WebView, chọn ảnh, lưu file vào Tải xuống/SOLRA, nút Back |
