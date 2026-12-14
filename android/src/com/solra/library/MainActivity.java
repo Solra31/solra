@@ -54,6 +54,8 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "SolraNative");
+        Reminders.ensureChannel(this);
+        Reminders.reschedule(this);
         if (state != null) web.restoreState(state);
         else web.loadUrl("file:///android_asset/index.html");
     }
@@ -75,6 +77,22 @@ public class MainActivity extends Activity {
     }
 
     class Bridge {
+        @JavascriptInterface
+        public void setReminders(String json) { Reminders.replace(getApplicationContext(), json); }
+
+        @JavascriptInterface
+        public void askNotify() {
+            if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                runOnUiThread(() -> requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 7));
+            }
+        }
+
+        @JavascriptInterface
+        public String notifyState() {
+            if (Build.VERSION.SDK_INT >= 33) return checkSelfPermission("android.permission.POST_NOTIFICATIONS") == android.content.pm.PackageManager.PERMISSION_GRANTED ? "granted" : "default";
+            return "granted";
+        }
+
         @JavascriptInterface
         public String saveFile(String name, String mime, String b64) {
             try {

@@ -321,6 +321,35 @@ body.editing .stk:active{cursor:grabbing}
 .rng{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13px;margin-top:6px}
 .rng input{width:100%;min-height:0;padding:0}
 .upbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.relbar{display:flex;align-items:center;gap:10px;margin:14px auto 0;max-width:620px;width:100%;background:var(--bg);color:var(--ink);border:2px solid var(--hallink);border-radius:12px;padding:10px 14px;text-align:left;cursor:pointer;font:inherit;font-size:15px;box-shadow:3px 3px 0 rgba(0,0,0,.15)}
+.relbar em{font-style:normal;color:#b3261e;font-weight:700}.relbar small{color:var(--mute)}
+#rldlg[hidden]{display:none}
+#rldlg{position:fixed;inset:0;z-index:21;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:12px}
+#rldlg .card{width:min(940px,100%)}
+.calhead,.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calhead{margin-top:12px;font-size:12px;font-weight:800;color:var(--mute);text-align:center}
+.cd{min-height:70px;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg);padding:4px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;font:inherit;overflow:hidden}
+.cd.empty{border:0;background:none;cursor:default}
+.cd b{font-size:13px;font-variant-numeric:tabular-nums}
+.cd.today b{background:var(--ink);color:var(--bg);border-radius:10px;padding:0 6px;align-self:flex-start}
+.cd.sel{border-color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.cd.has{background:var(--panel)}
+.cd i{font-style:normal;font-size:10.5px;line-height:1.25;padding:1px 4px;border-radius:4px;background:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd i.fol{background:#fff1cf;color:#8a5a00}.cd i.own{background:#dff3e4;color:#1d7a3a}.cd i.more{background:none;color:var(--mute)}
+.legend2{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-top:8px}
+.legend2 i{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--soft);vertical-align:-2px;margin-right:5px}
+.legend2 i.fol{background:#ffd98a}.legend2 i.own{background:#9fd8ad}
+.relform{margin-top:14px;border:1.5px solid var(--line);border-radius:10px;padding:12px}
+.rrow2{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1.5px solid var(--soft)}
+.rrow2 .dt{font-weight:800;font-variant-numeric:tabular-nums;width:3.6em;display:grid}
+.rrow2 .dt em{font-style:normal;font-size:11px;color:#b3261e;font-weight:700}
+.rrow2 .nm small{display:block;color:var(--mute);font-size:13px}
+.tagrow{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.ops2{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ops2 a.btn{text-decoration:none;display:inline-flex;align-items:center}
+.remind{margin-top:18px;padding-top:14px;border-top:1.5px solid var(--line)}
+.remind select{font:inherit;font-size:15px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:6px;min-height:38px;padding:0 6px}
+@media(max-width:600px){.cd{min-height:50px}.cd i{font-size:9px;padding:0 2px}.rrow2{grid-template-columns:auto minmax(0,1fr)}.ops2{grid-column:1/-1;justify-content:flex-start}}
 .show-s{display:none}
 @media(max-width:600px){.hero .blurb{-webkit-line-clamp:3;font-size:14px}.meta{text-align:left}.hero h1{font-size:22px}.au{font-size:15px}.stars{font-size:16px}.tabs button{font-size:11.5px;padding:0 3px}.tabs button:first-child,.tabs .ic{flex:0 0 42px}.form{grid-template-columns:minmax(0,1fr)}.dtop{grid-template-columns:96px minmax(0,1fr)}.pager .pg{min-width:70px;font-size:13px}.pager button{min-width:40px}.hide-s{display:none}.show-s{display:inline}}
 </style>
@@ -358,6 +387,8 @@ body.editing .stk:active{cursor:grabbing}
  <input type="file" id="lfile" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" hidden>
 <input type="file" id="xfile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
 <div id="idlg" hidden></div>
+<div id="rldlg" hidden></div>
+<input type="file" id="rfile" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" hidden>
 
 <script>
 {
@@ -523,7 +554,7 @@ const pref=(k,d)=>{try{return localStorage.getItem('solra_'+k)||d}catch(e){retur
 const setPref=(k,v)=>{try{localStorage.setItem('solra_'+k,v)}catch(e){}};
 const ICON={check:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>',search:'<svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',shelf:'<svg class="i" viewBox="0 0 24 24"><path d="M4 4v16M9 4v16M4 20h16M13 6l4 13M20 4v16"/></svg>',back:'<svg class="i" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>',
  grid:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>',list:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="4" height="5"/><rect x="4" y="15" width="4" height="5"/><path d="M11 6h9M11 17h9"/></svg>',spines:'<svg class="i" viewBox="0 0 24 24"><path d="M5 20V6M9 20V4M13 20V7M17 20l3-13M3 20h18"/></svg>',
- plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',coin:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/></svg>',brush:'<svg class="i" viewBox="0 0 24 24"><path d="M14 4l6 6-8 8-6-6zM6 12l-2 8 8-2"/></svg>',sheet:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>',sort:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M4 17l3 3 3-3M14 6h6M14 11h4M14 16h2"/></svg>',box:'<svg class="i" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
+ plus:'<svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',coin:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M14.5 9.5c-.5-1-1.5-1.5-2.5-1.5-1.5 0-2.5.8-2.5 2s1 1.7 2.5 2 2.5.8 2.5 2-1 2-2.5 2c-1 0-2-.5-2.5-1.5M12 6.5v1.5M12 16v1.5"/></svg>',cal:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/></svg>',brush:'<svg class="i" viewBox="0 0 24 24"><path d="M14 4l6 6-8 8-6-6zM6 12l-2 8 8-2"/></svg>',sheet:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="1"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>',sort:'<svg class="i" viewBox="0 0 24 24"><path d="M7 4v16M4 17l3 3 3-3M14 6h6M14 11h4M14 16h2"/></svg>',box:'<svg class="i" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4-8 4zM4 8v8l8 4 8-4V8"/></svg>',x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>'};
 
 let items={},mode='load',store=null,assets=null;
 let tab=pref('tab','all'),view=pref('view','grid'),sort=pref('sort','upd'),page=0,searching=false,q='',heroId=null;
@@ -733,6 +764,7 @@ function renderLobby(){
   $('lobby').innerHTML=`<div class="hall" style="${hallVars(L)}"><div class="hall-top">${hallDeco(L)}<button class="editbtn" data-act="lobbyedit" aria-label="Trang trí sảnh">${ICON.brush}<span>Trang trí sảnh</span></button><div class="sign ${esc(L.sign)}">${imgUrl(L.logo)?`<img class="logo" src="${esc(imgUrl(L.logo))}" alt="">`:''}${L.logoOnly&&imgUrl(L.logo)?'':`<small>${esc(L.signTop)}</small><b>${esc(L.signMain)}</b>`}</div>
     <p class="greet">${hi}. ${mode==='load'?'Đang mở cửa thư viện…':v.length?'Hôm nay bạn muốn ghé phòng nào?':'Thư viện còn trống, hãy bước vào một phòng và đặt cuốn sách đầu tiên.'}</p>
     <div class="hstats"><span><b>${v.length}</b> đầu sách</span><span><b>${fmt(ow)}</b> cuốn trên kệ</span><span><b>${ow?Math.round(rd/ow*100):0}%</b> đã đọc</span><span><b>${rooms().length}</b> phòng</span><button class="backbtn" data-act="spend" style="text-decoration:underline;color:inherit">Tháng này đã tiêu <b style="margin-left:4px">${vnd(monthSpend(today().slice(0,7)))}</b></button></div>
+    ${relBar()}
     <label class="hsearch">${ICON.search}<input id="lq" type="search" placeholder="Tìm trong cả thư viện…" value="${esc(lq)}" aria-label="Tìm trong cả thư viện"></label></div>
     ${res}
     <div class="corridor"><div class="doors">${doors}<button class="door new" data-act="rooms" aria-label="Thêm hoặc sắp xếp phòng"><div class="arch"><div class="inside">+</div></div><div class="plaque" style="background:none;box-shadow:none;color:inherit"><b>Thêm phòng</b><small>Đổi tên, sắp xếp</small></div></button>
@@ -898,7 +930,7 @@ async function backup(){toast('Đang tạo file sao lưu (kèm ảnh)…');
     const L={...(prefs.lobby||{})};for(const k of ['bg','logo','doorImg','leafImg'])if(L[k])L[k]=await inlineImg(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await inlineImg(x.img)})))).filter(x=>x.img);
     const rms=rooms().map(x=>({...x}));for(const x of rms){if(x.wall){const d=await assetToData(x.wall);if(d)x.wallData=d;delete x.wall}}
     const cfs=[];for(const cf of (prefs.customFonts||[])){let src=cf.src;if(src&&src.a){const d=await assetToData(src.a);src=d?{d}:null}if(src)cfs.push({...cf,src})}
-    const data={app:'SOLRA',version:2,exportedAt:new Date().toISOString(),prefs:{rooms:rms,lobby:L,budget:prefs.budget||0,appFont:prefs.appFont||'',customFonts:cfs},items:its};
+    const data={app:'SOLRA',version:2,exportedAt:new Date().toISOString(),prefs:{rooms:rms,lobby:L,budget:prefs.budget||0,appFont:prefs.appFont||'',customFonts:cfs,releases:relAll(),remind:remindCfg()},items:its};
     await saveFile(`SOLRA_saoluu_${stamp()}.json`,'application/json',JSON.stringify(data));if(miss)toast(`Đã sao lưu, ${miss} ảnh bìa không tải được nên bị bỏ qua.`)}
   catch(e){toast('Không tạo được file sao lưu.')}}
 async function dataToAsset(du){if(!assets||typeof du!=='string'||!du.startsWith('data:image/'))return null;try{const b=await (await fetch(du)).blob();const r=await assets.upload(b);return r.id}catch(e){return null}}
@@ -911,7 +943,9 @@ $('bfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
       for(const k of ['bg','logo','doorImg','leafImg'])if(L[k])L[k]=await fix(L[k]);if(Array.isArray(L.stickers))L.stickers=(await Promise.all(L.stickers.map(async x=>({...x,img:await fix(x.img)})))).filter(x=>x.img);prefs.lobby=L}
     if(P.budget!=null)prefs.budget=+P.budget||0;
     if(Array.isArray(P.customFonts)){const out=[];for(const cf of P.customFonts){if(!cf||!/^[A-Za-z0-9_-]{1,40}$/.test(cf.id||'')||!cf.src)continue;let src=cf.src;if(src.d&&assets){try{const b=await (await fetch(src.d)).blob();const r=await assets.upload(b);src={a:r.id}}catch(e){}}out.push({id:cf.id,name:String(cf.name||'Phông'),src})}prefs.customFonts=out}
-    if(typeof P.appFont==='string')prefs.appFont=P.appFont;savePrefs();
+    if(typeof P.appFont==='string')prefs.appFont=P.appFont;
+    if(Array.isArray(P.releases)){const have=new Set(relAll().map(r=>r.id));prefs.releases=[...relAll(),...P.releases.filter(r=>r&&r.id&&r.title&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||'')&&!have.has(r.id)).map(r=>({id:String(r.id),title:String(r.title),vol:String(r.vol||''),date:r.date,pub:String(r.pub||''),price:+r.price||0,note:String(r.note||''),follow:r.follow!==false}))]}
+    if(P.remind&&typeof P.remind==='object')prefs.remind={...RDEF,days:+P.remind.days||0,hour:+P.remind.hour||9,sameDay:!!P.remind.sameDay};savePrefs();syncReminders();
     let n=0;for(const [id,it] of Object.entries(d.items)){if(/^[A-Za-z0-9_-]{1,60}$/.test(id)&&it&&typeof it.title==='string'){const c={...it};delete c.cover;
         if(assets&&typeof c.coverData==='string'&&c.coverData.startsWith('data:image/')){const a=await dataToAsset(c.coverData);if(a){c.cover=a;delete c.coverData}}
         await save(id,c);n++}}
@@ -996,6 +1030,7 @@ async function downloadTemplate(){toast('Đang tạo file mẫu…');try{const X
   const ws=X.utils.aoa_to_sheet([head,...ex]);ws['!cols']=[30,9,20,18,18,20,10,10,18,14,12,14,12,10,24].map(w=>({wch:w}));ws['!freeze']={xSplit:0,ySplit:1};X.utils.book_append_sheet(wb,ws,'Nhập sách');
   const guide=[['HƯỚNG DẪN NHẬP SÁCH VÀO SOLRA'],[''],['1. Mở trang "Nhập sách", xoá 4 dòng ví dụ, mỗi dòng ghi một bộ truyện hoặc một cuốn sách.'],['2. Giữ nguyên dòng tiêu đề (dòng 1). Chỉ cột "Tên sách/truyện" là bắt buộc.'],['3. Lưu file (.xlsx), rồi trong SOLRA bấm ☰ → Nhập từ Excel và chọn file.'],['4. Xem trước, chọn cách xử lý khi trùng tên, bấm Nhập. Sau đó có thể chỉnh màu bìa, phông chữ trong app.'],[''],['CỘT','Ý NGHĨA','VÍ DỤ'],...COLS.map(c=>[c[1],c[3],c[2]]),[''],['Các phòng hiện có:',rooms().map(x=>x.name).join(', ')]];
   const wg=X.utils.aoa_to_sheet(guide);wg['!cols']=[{wch:24},{wch:70},{wch:24}];X.utils.book_append_sheet(wb,wg,'Hướng dẫn');
+  const wr=X.utils.aoa_to_sheet([['Tên bộ *','Tập','Ngày phát hành *','Nhà xuất bản','Giá bìa (đ)','Ghi chú'],['Thám tử lừng danh Conan','105','20/12/2026','NXB Kim Đồng',25000,'']]);wr['!cols']=[32,10,16,18,12,30].map(w=>({wch:w}));X.utils.book_append_sheet(wb,wr,'Lịch phát hành');
   await saveFile('SOLRA_mau_nhap_sach.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',X.write(wb,{bookType:'xlsx',type:'array'}))}catch(e){toast('Không tạo được file mẫu. Kiểm tra mạng rồi thử lại.')}}
 let imp=null;
 $('xfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;toast('Đang đọc file…');
@@ -1054,6 +1089,125 @@ async function measureUsage(){const nCov=Object.values(items).filter(s=>s.cover|
     else txt=`${nCov} ảnh bìa`}catch(e){txt=`${nCov} ảnh bìa`}
   usageCache=txt;const el=$('usageTxt');if(el)el.textContent=txt;return txt}
 
+/* ---- release calendar + reminders ---- */
+const RDEF={days:1,hour:9,sameDay:true};
+const remindCfg=()=>({...RDEF,...(prefs.remind||{})});
+const relAll=()=>(Array.isArray(prefs.releases)?prefs.releases:[]).filter(r=>r&&r.id&&r.title&&/^\d{4}-\d{2}-\d{2}$/.test(r.date||''));
+const addDays=(ymd,n)=>{const [y,m,d]=ymd.split('-').map(Number);const t=new Date(y,m-1,d+n);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const dayDiff=ymd=>{const [y,m,d]=ymd.split('-').map(Number),[a,b,c]=today().split('-').map(Number);return Math.round((new Date(y,m-1,d)-new Date(a,b-1,c))/86400000)};
+const dmy=ymd=>ymd.slice(8)+'/'+ymd.slice(5,7);
+function relItem(r){if(r.sid&&items[r.sid])return [r.sid,items[r.sid]];const k=nrm(r.title);for(const [id,s] of Object.entries(items))if(nrm(s.title)===k)return [id,s];return [null,null]}
+const followsItem=s=>s.follow===true||(s.follow==null&&!!s.ongoing);
+function relFollowed(r){const [,s]=relItem(r);return s?followsItem(s):r.follow!==false}
+const relVols=r=>{const v=parseVols(String(r.vol||''),9999);return v.length?v:[]};
+function relOwned(r){const [,s]=relItem(r);const v=relVols(r);return !!s&&v.length>0&&v.every(x=>s.owned.includes(x))}
+const relLabel=r=>`${r.title}${r.vol?` tập ${r.vol}`:''}`;
+function relUpcoming(days){const t=today(),end=addDays(t,days);return relAll().filter(r=>r.date>=t&&r.date<=end&&relFollowed(r)&&!relOwned(r)).sort((a,b)=>a.date.localeCompare(b.date))}
+function reminderList(){const c=remindCfg(),out=[],now=Date.now();
+  for(const r of relAll()){if(r.date<today()||!relFollowed(r)||relOwned(r))continue;const [y,m,d]=r.date.split('-').map(Number);
+    const base=new Date(y,m-1,d,+c.hour||9,0,0).getTime(),txt=`${relLabel(r)}${r.pub?' ('+r.pub+')':''} phát hành ngày ${dmy(r.date)}`;
+    if(+c.days>0){const t=base-(+c.days)*86400000;if(t>now-60000)out.push({id:r.id+'_b',t,title:`Sắp phát hành: ${relLabel(r)}`,text:`Còn ${c.days} ngày. ${txt}${r.price?' · '+vnd(+r.price):''}`})}
+    if(c.sameDay&&base>now-60000)out.push({id:r.id+'_d',t:base,title:`Hôm nay phát hành: ${relLabel(r)}`,text:txt})}
+  return out.sort((a,b)=>a.t-b.t)}
+function syncReminders(){try{if(window.SolraNative&&window.SolraNative.setReminders)window.SolraNative.setReminders(JSON.stringify(reminderList().slice(0,200)))}catch(e){}}
+function webNotifyDue(){if(window.SolraNative)return;const due=relUpcoming(Math.max(0,+remindCfg().days)).filter(r=>dayDiff(r.date)<=+remindCfg().days);if(!due.length)return;
+  let seen={};try{seen=JSON.parse(localStorage.getItem('solra_notified')||'{}')}catch(e){}
+  const fresh=due.filter(r=>!seen[r.id+r.date]);if(!fresh.length)return;
+  try{if('Notification' in window&&Notification.permission==='granted'){for(const r of fresh.slice(0,5)){const n=dayDiff(r.date);new Notification(n?`Còn ${n} ngày: ${relLabel(r)}`:`Hôm nay phát hành: ${relLabel(r)}`,{body:`${r.pub||''} ${dmy(r.date)}${r.price?' · '+vnd(+r.price):''}`.trim(),icon:'icon-192.png',tag:r.id})}}}catch(e){}
+  fresh.forEach(r=>seen[r.id+r.date]=1);try{localStorage.setItem('solra_notified',JSON.stringify(seen))}catch(e){}
+  const r=fresh[0],n=dayDiff(r.date);toast(n?`Còn ${n} ngày nữa ${relLabel(r)} phát hành (${dmy(r.date)}).`:`Hôm nay ${relLabel(r)} phát hành!`)}
+function saveReleases(list){prefs.releases=list;savePrefs();syncReminders();try{if(window.SolraNative&&window.SolraNative.notifyState&&window.SolraNative.notifyState()!=='granted'&&!localStorage.getItem('solra_asked_notify')){localStorage.setItem('solra_asked_notify','1');window.SolraNative.askNotify()}}catch(e){}}
+function relBar(){const up=relUpcoming(14);if(!up.length)return '';const r=up[0],n=dayDiff(r.date);
+  return `<button class="relbar" data-act="releases">${ICON.cal}<span><b>Sắp phát hành:</b> ${esc(relLabel(r))} · ${dmy(r.date)} <em>(${n===0?'hôm nay':n===1?'ngày mai':'còn '+n+' ngày'})</em>${up.length>1?` <small>và ${up.length-1} tập khác</small>`:''}</span></button>`}
+const gcalLink=r=>{const d=r.date.replace(/-/g,''),e=addDays(r.date,1).replace(/-/g,'');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Phát hành: '+relLabel(r))+'&dates='+d+'/'+e+'&details='+encodeURIComponent([r.pub,r.price?vnd(+r.price):'',r.note].filter(Boolean).join(' · ')+'\nTừ SOLRA')};
+function icsText(list){const c=remindCfg(),pad=n=>String(n).padStart(2,'0'),now=new Date(),st=`${now.getUTCFullYear()}${pad(now.getUTCMonth()+1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+  const escI=t=>String(t||'').replace(/[\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//SOLRA//Lich phat hanh//VI','CALSCALE:GREGORIAN','X-WR-CALNAME:SOLRA - Lịch phát hành'];
+  for(const r of list){L.push('BEGIN:VEVENT','UID:'+r.id+'@solra','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+r.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+addDays(r.date,1).replace(/-/g,''),'SUMMARY:'+escI('Phát hành: '+relLabel(r)),'DESCRIPTION:'+escI([r.pub,r.price?vnd(+r.price):'',r.note].filter(Boolean).join(' · ')));
+    const off=-(+c.days||0)*1440+(+c.hour||9)*60;L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+escI('Sắp phát hành: '+relLabel(r)),'TRIGGER:'+(off<0?'-PT'+(-off)+'M':'PT'+off+'M'),'END:VALARM');
+    if(c.sameDay&&c.days>0)L.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+escI('Hôm nay phát hành: '+relLabel(r)),'TRIGGER:PT'+((+c.hour||9)*60)+'M','END:VALARM');
+    L.push('END:VEVENT')}
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+let rl=null;
+function openReleases(){rl={ym:today().slice(0,7),only:true,day:null,edit:null};drawReleases();$('rldlg').hidden=false}
+function drawReleases(){if(!rl)return;const all=relAll(),c=remindCfg(),[Y,M]=rl.ym.split('-').map(Number);
+  const vis=all.filter(r=>!rl.only||relFollowed(r)),inM=vis.filter(r=>r.date.startsWith(rl.ym)).sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'vi'));
+  const first=new Date(Y,M-1,1),lead=(first.getDay()+6)%7,nd=new Date(Y,M,0).getDate(),td=today();let cells='';
+  for(let i=0;i<lead;i++)cells+='<span class="cd empty"></span>';
+  for(let d=1;d<=nd;d++){const ymd=`${rl.ym}-${String(d).padStart(2,'0')}`,rs=inM.filter(r=>r.date===ymd);
+    cells+=`<button class="cd${ymd===td?' today':''}${rl.day===ymd?' sel':''}${rs.length?' has':''}" data-rday="${ymd}"><b>${d}</b>${rs.slice(0,2).map(r=>`<i class="${relOwned(r)?'own':relFollowed(r)?'fol':''}">${esc(r.title.slice(0,10))}${r.vol?' '+esc(String(r.vol).slice(0,5)):''}</i>`).join('')}${rs.length>2?`<i class="more">+${rs.length-2}</i>`:''}</button>`}
+  const list=rl.day?inM.filter(r=>r.date===rl.day):inM;
+  const titles=[...new Set(Object.values(items).map(s=>s.title))].sort((a,b)=>a.localeCompare(b,'vi'));
+  const E=rl.edit;
+  const form=E?`<div class="relform"><b>${E.id?'Sửa lịch phát hành':'Thêm lịch phát hành'}</b><div class="form" style="margin-top:8px">
+    <label class="wide">Tên bộ truyện/sách<input id="r_title" list="r_titles" value="${esc(E.title||'')}" placeholder="Gõ tên, chọn từ thư viện nếu đã có"></label><datalist id="r_titles">${titles.map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+    <label>Tập (vd 105 hoặc 12-13)<input id="r_vol" value="${esc(E.vol||'')}"></label><label>Ngày phát hành<input id="r_date" type="date" value="${esc(E.date||'')}"></label>
+    <label>Nhà xuất bản<input id="r_pub" value="${esc(E.pub||'')}" placeholder="NXB Kim Đồng"></label><label>Giá bìa (đ)<input id="r_price" type="number" min="0" step="500" inputmode="numeric" value="${E.price||''}"></label>
+    <label class="wide">Ghi chú<input id="r_note" value="${esc(E.note||'')}" placeholder="Bản đặc biệt, quà tặng kèm…"></label>
+    <label class="ck wide"><input id="r_follow" type="checkbox"${E.follow!==false?' checked':''}>Theo dõi và nhắc lịch (với bộ chưa có trong thư viện)</label></div>
+    <div class="acts" style="margin-top:10px"><span></span><div class="r"><button class="btn ghost small" data-rl="cancel">Huỷ</button><button class="btn small" data-rl="save">Lưu</button></div></div></div>`:'';
+  $('rldlg').innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-label="Lịch phát hành">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b style="font-size:24px">Lịch phát hành</b><button class="btn ghost small" data-rl="close">Đóng</button></div>
+   <div class="mnav" style="margin-top:12px"><button data-rl="prev" aria-label="Tháng trước">${ICON.back}</button><b>Tháng ${M}/${Y}</b><button data-rl="next" aria-label="Tháng sau"><svg class="i" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>${rl.ym!==td.slice(0,7)?'<button data-rl="now" style="width:auto;padding:0 12px;font-weight:700">Tháng này</button>':''}
+    <span class="chips2" style="margin-left:auto"><button data-rl="only" aria-pressed="${rl.only}">Bộ đang theo dõi</button><button data-rl="all" aria-pressed="${!rl.only}">Tất cả</button></span></div>
+   <div class="calhead">${['T2','T3','T4','T5','T6','T7','CN'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal">${cells}</div>
+   <div class="legend2"><span><i class="fol"></i>Đang theo dõi</span><span><i class="own"></i>Đã có trên kệ</span><span><i></i>Không theo dõi</span></div>
+   ${form}
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px"><b>${rl.day?'Ngày '+dmy(rl.day):'Trong tháng '+M} · ${list.length} mục</b>${rl.day?'<button class="btn ghost small" data-rl="allmonth">Xem cả tháng</button>':''}</div>
+   <div class="plist">${list.length?list.map(r=>{const [,s]=relItem(r),own=relOwned(r),fol=relFollowed(r),n=dayDiff(r.date);return `<div class="rrow2"><span class="dt">${dmy(r.date)}${n>=0&&n<=14&&!own?`<em>${n===0?'hôm nay':n===1?'mai':n+' ngày'}</em>`:''}</span>
+      <span class="nm"><b>${esc(r.title)}</b>${r.vol?` · tập ${esc(r.vol)}`:''}<small>${esc(r.pub||'')}${r.price?' · '+vnd(+r.price):''}${r.note?' · '+esc(r.note):''}</small><span class="tagrow">${own?'<span class="st new">Đã có</span>':fol?'<span class="st upd">Theo dõi</span>':'<span class="st skip">Không theo dõi</span>'}${s?'<span class="st skip">Trong thư viện</span>':''}</span></span>
+      <span class="ops2">${own?'':`<button class="btn small" data-rbuy="${esc(r.id)}">Đã mua</button>`}<a class="btn ghost small" href="${esc(gcalLink(r))}" target="_blank" rel="noopener">Google Lịch</a><button class="btn ghost small" data-redit="${esc(r.id)}">Sửa</button><button class="btn ghost small" data-rdel="${esc(r.id)}" aria-label="Xoá">✕</button></span></div>`}).join(''):`<div class="hint" style="padding:14px 0">${all.length?'Không có lịch nào trong khoảng này.':'Chưa có lịch phát hành. Bấm "+ Thêm lịch" hoặc nhập từ file Excel theo lịch NXB công bố hằng tháng.'}</div>`}</div>
+   <div class="upbtns" style="margin-top:14px"><button class="btn" data-rl="add">+ Thêm lịch</button><button class="btn ghost" data-rl="import">Nhập từ Excel</button><button class="btn ghost" data-rl="tpl">Tải file mẫu lịch</button><button class="btn ghost" data-rl="ics">Tải lịch (.ics)</button></div>
+   <div class="remind"><b>Nhắc lịch</b><div class="chips2" style="margin-top:6px">${[0,1,2,3,7].map(d=>`<button data-rdays="${d}" aria-pressed="${+c.days===d}">${d?'Trước '+d+' ngày':'Chỉ đúng ngày'}</button>`).join('')}</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:8px"><label class="ck">Lúc <select id="r_hour">${[6,7,8,9,10,12,14,18,20,21].map(h=>`<option value="${h}"${+c.hour===h?' selected':''}>${h}:00</option>`).join('')}</select></label>${+c.days?`<label class="ck"><input type="checkbox" id="r_same"${c.sameDay?' checked':''}>Nhắc thêm đúng ngày phát hành</label>`:''}<button class="btn ghost small" data-rl="notify">${window.SolraNative?'Cho phép thông báo trên điện thoại':'Bật thông báo trên trình duyệt'}</button></div>
+    <p class="hint">${window.SolraNative?'App Android tự hiện thông báo theo lịch, kể cả khi đang tắt app.':'Trên web, thông báo hiện khi bạn mở SOLRA. Muốn được nhắc cả khi không mở app, bấm "Tải lịch (.ics)" rồi mở file để thêm vào Google Calendar hay lịch điện thoại, hoặc bấm "Google Lịch" ở từng mục.'} Chỉ nhắc các bộ đang theo dõi và tập bạn chưa có.</p></div></div>`;
+  if(E){const t=$('r_title');if(t&&!E.title)setTimeout(()=>t.focus(),30)}}
+function readRelForm(){const E=rl.edit,g=id=>$(id);if(!E||!g('r_title'))return;E.title=g('r_title').value.trim();E.vol=g('r_vol').value.trim();E.date=g('r_date').value;E.pub=g('r_pub').value.trim();E.price=Math.max(0,+g('r_price').value||0);E.note=g('r_note').value.trim();E.follow=g('r_follow').checked}
+async function markBought(r){const vols=relVols(r);if(!vols.length)return toast('Mục này chưa ghi số tập.');const [id,s]=relItem(r);
+  if(s){const owned=[...new Set([...s.owned,...vols])],buys={...s.buys};for(const v of vols)if(!buys[v])buys[v]={p:+r.price||+s.price||0,d:today()};
+    await save(id,{...s,owned,buys,total:Math.max(s.total,...vols),price:s.price||+r.price||0,publisher:s.publisher||r.pub||''});toast(`Đã thêm ${relLabel(r)} vào kệ.`)}
+  else{const nid=newId(),it={title:r.title,kind:'manga',publisher:r.pub||'',genres:'',total:Math.max(...vols),ongoing:true,follow:true,owned:vols,read:[],price:+r.price||0,rating:0,color:COLORS[Object.keys(items).length%COLORS.length],note:'',buys:{}};
+    it.room=roomOf(it);for(const v of vols)it.buys[v]={p:+r.price||0,d:today()};await save(nid,it);saveReleases(relAll().map(x=>x.id===r.id?{...x,sid:nid}:x));toast(`Đã tạo bộ ${r.title} và thêm vào kệ.`)}
+  syncReminders()}
+const RHEAD={title:['ten bo','ten bo truyen','ten bo sach','ten sach truyen','ten sach','ten truyen','ten','title'],vol:['tap','tap so','so tap','vol','volume'],date:['ngay phat hanh','ngay','phat hanh','date','release date'],pub:['nha xuat ban','nxb','publisher'],price:['gia bia d','gia bia','gia','price'],note:['ghi chu','note']};
+async function downloadRelTemplate(){try{const X=await loadXLSX(),wb=X.utils.book_new();const n=today();
+  const ws=X.utils.aoa_to_sheet([['Tên bộ *','Tập','Ngày phát hành *','Nhà xuất bản','Giá bìa (đ)','Ghi chú'],['Thám tử lừng danh Conan','105',dmy(addDays(n,3))+'/'+addDays(n,3).slice(0,4),'NXB Kim Đồng',25000,''],['Spy x Family','14',dmy(addDays(n,10))+'/'+addDays(n,10).slice(0,4),'NXB Kim Đồng',30000,'Bản đặc biệt kèm postcard'],['Frieren','6-7',dmy(addDays(n,20))+'/'+addDays(n,20).slice(0,4),'NXB Trẻ',40000,'']]);
+  ws['!cols']=[32,10,16,18,12,30].map(w=>({wch:w}));X.utils.book_append_sheet(wb,ws,'Lịch phát hành');
+  const wg=X.utils.aoa_to_sheet([['CÁCH DÙNG'],['Mỗi dòng là một tập sắp phát hành. Chép lịch NXB công bố hằng tháng (fanpage, website) vào đây.'],['Ngày ghi dd/mm/yyyy. Tập có thể ghi một số (105) hoặc khoảng (6-7).'],['Trong SOLRA: ☰ → Lịch phát hành → Nhập từ Excel. Tên bộ trùng với sách trong thư viện sẽ tự liên kết.']]);wg['!cols']=[{wch:100}];X.utils.book_append_sheet(wb,wg,'Hướng dẫn');
+  await saveFile('SOLRA_mau_lich_phat_hanh.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',X.write(wb,{bookType:'xlsx',type:'array'}))}catch(e){toast('Không tạo được file mẫu.')}}
+$('rfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const X=await loadXLSX(),wb=X.read(await f.arrayBuffer(),{type:'array',cellDates:true});const sh=wb.Sheets[wb.SheetNames.find(n=>nrm(n).includes('lich'))||wb.SheetNames[0]];
+    const rows=X.utils.sheet_to_json(sh,{header:1,raw:true,defval:''});let H=null,hi=-1;
+    for(let i=0;i<Math.min(rows.length,10)&&!H;i++){const m={};rows[i].forEach((h,j)=>{const k=nrm(h);for(const [f2,al] of Object.entries(RHEAD))if(m[f2]==null&&al.includes(k)){m[f2]=j;break}});if(m.title!=null&&m.date!=null){H=m;hi=i}}
+    if(!H)throw new Error('Không thấy cột "Tên bộ" và "Ngày phát hành".');
+    const list=relAll(),key=r=>nrm(r.title)+'|'+nrm(r.vol)+'|'+r.date,have=new Set(list.map(key));let add=0,bad=0;
+    for(const rw of rows.slice(hi+1)){const g=k=>H[k]==null?'':rw[H[k]];const title=String(g('title')).trim();if(!title)continue;const date=parseDate(g('date'));if(!date){bad++;continue}
+      const r={id:newId()+add,title,vol:String(g('vol')).trim(),date,pub:String(g('pub')).trim(),price:parseMoney(g('price'))||0,note:String(g('note')).trim(),follow:true};if(have.has(key(r)))continue;have.add(key(r));list.push(r);add++}
+    saveReleases(list);rl&&(rl.ym=(list.filter(r=>r.date>=today()).sort((a,b)=>a.date.localeCompare(b.date))[0]||{date:today()}).date.slice(0,7));drawReleases();
+    toast(`Đã nhập ${add} lịch phát hành${bad?`, bỏ qua ${bad} dòng thiếu hoặc sai ngày`:''}.`)}catch(err){toast(err&&err.message&&/[À-ỹ]/.test(err.message)?err.message:'Không đọc được file lịch phát hành.')}};
+$('rldlg').addEventListener('click',async e=>{if(e.target.id==='rldlg'){$('rldlg').hidden=true;rl=null;return}const b=e.target.closest('button');if(!b||!rl)return;const a=b.dataset.rl;
+  if(a==='close'){$('rldlg').hidden=true;rl=null;render();return}
+  if(a==='prev'||a==='next'){rl.ym=ymAdd(rl.ym,a==='prev'?-1:1);rl.day=null;drawReleases();return}
+  if(a==='now'){rl.ym=today().slice(0,7);rl.day=null;drawReleases();return}
+  if(a==='only'||a==='all'){rl.only=a==='only';drawReleases();return}
+  if(a==='allmonth'){rl.day=null;drawReleases();return}
+  if(a==='add'){rl.edit={date:rl.day||'',follow:true};drawReleases();return}
+  if(a==='cancel'){rl.edit=null;drawReleases();return}
+  if(a==='save'){readRelForm();const E=rl.edit;if(!E.title||!/^\d{4}-\d{2}-\d{2}$/.test(E.date)){toast('Cần nhập tên bộ và ngày phát hành.');return}
+    const list=relAll();const rec={id:E.id||newId(),title:E.title,vol:E.vol,date:E.date,pub:E.pub,price:E.price,note:E.note,follow:E.follow};const [sid]=relItem(rec);if(sid)rec.sid=sid;
+    saveReleases(E.id?list.map(x=>x.id===E.id?rec:x):[...list,rec]);rl.edit=null;rl.ym=rec.date.slice(0,7);drawReleases();toast('Đã lưu lịch phát hành.');return}
+  if(a==='import'){$('rfile').click();return}
+  if(a==='tpl'){downloadRelTemplate();return}
+  if(a==='ics'){const list=relAll().filter(r=>r.date>=addDays(today(),-30)&&(!rl.only||relFollowed(r)));if(!list.length)return toast('Chưa có lịch nào để tải.');saveFile(`SOLRA_lich_phat_hanh_${stamp()}.ics`,'text/calendar',icsText(list));return}
+  if(a==='notify'){if(window.SolraNative&&window.SolraNative.askNotify){window.SolraNative.askNotify();syncReminders();toast('Đã bật nhắc lịch trên điện thoại.');return}
+    try{if(!('Notification' in window))return toast('Trình duyệt này không hỗ trợ thông báo. Hãy dùng "Tải lịch (.ics)".');const p=await Notification.requestPermission();toast(p==='granted'?'Đã bật thông báo. SOLRA sẽ nhắc khi bạn mở app.':'Bạn chưa cho phép thông báo.');if(p==='granted')webNotifyDue()}catch(err){toast('Không bật được thông báo ở đây. Hãy dùng "Tải lịch (.ics)".')}return}
+  if(b.dataset.rday){rl.day=rl.day===b.dataset.rday?null:b.dataset.rday;drawReleases();return}
+  if(b.dataset.rdays!=null){prefs.remind={...remindCfg(),days:+b.dataset.rdays};savePrefs();syncReminders();drawReleases();return}
+  if(b.dataset.redit){const r=relAll().find(x=>x.id===b.dataset.redit);if(r){rl.edit={...r};drawReleases();$('rldlg').querySelector('.relform').scrollIntoView({block:'center'})}return}
+  if(b.dataset.rdel){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Xoá?';return}saveReleases(relAll().filter(x=>x.id!==b.dataset.rdel));drawReleases();return}
+  if(b.dataset.rbuy){const r=relAll().find(x=>x.id===b.dataset.rbuy);if(r){await markBought(r);drawReleases()}return}});
+$('rldlg').addEventListener('change',e=>{const t=e.target;if(t.id==='r_hour'){prefs.remind={...remindCfg(),hour:+t.value};savePrefs();syncReminders()}if(t.id==='r_same'){prefs.remind={...remindCfg(),sameDay:t.checked};savePrefs();syncReminders()}});
+
 /* ---- menu ---- */
 function renderMenu(){
   const v=Object.values(items),ow=v.reduce((t,s)=>t+s.owned.length,0),rd=v.reduce((t,s)=>t+s.read.length,0);
@@ -1066,6 +1220,7 @@ function renderMenu(){
     <button class="mi" data-act="appfont"><span style="font-weight:800;width:20px;text-align:center">Aa</span>Phông chữ toàn app<small>${esc((FONTS[prefs.appFont]||FONTS.base).name==='Phông chung'?'Be Vietnam Pro':(FONTS[prefs.appFont]||FONTS.base).name)}</small></button>
     <button class="mi" data-act="rooms">${ICON.shelf}Các phòng</button>
     ${curRoom()?'':`<button class="mi" data-act="lobbyedit">${ICON.brush}Trang trí sảnh</button>`}
+    <button class="mi" data-act="releases">${ICON.cal}Lịch phát hành<small>${relUpcoming(14).length?relUpcoming(14).length+' tập sắp ra':''}</small></button>
     <button class="mi" data-act="spend">${ICON.coin}Chi tiêu mua sách<small>${esc(money(monthSpend(today().slice(0,7))))} tháng này</small></button>
     <button class="mi" data-act="xlsx">${ICON.sheet}Xuất Excel</button>
     <button class="mi" data-act="usage">${ICON.box}Dung lượng đã dùng<small id="usageTxt">${esc(usageCache||'bấm để xem')}</small></button>
@@ -1121,6 +1276,8 @@ function drawDlg(){
     <label>${bk?'Số cuốn trong bộ (sách lẻ: 1)':'Số tập đã phát hành'}<input id="f_total" type="number" min="0" max="500" inputmode="numeric" value="${d.total}"></label>
     <label>Giá mỗi ${u} (đ)<input id="f_price" type="number" min="0" step="1000" inputmode="numeric" value="${+d.price||0}"></label>
     <label class="ck wide"><input id="f_ongoing" type="checkbox" ${d.ongoing?'checked':''}>${bk?'Bộ sách vẫn đang ra tiếp':'Truyện vẫn đang ra tiếp'}</label>
+    <label class="ck wide"><input id="f_follow" type="checkbox" ${followsItem(d)?'checked':''}>Theo dõi lịch phát hành và nhắc khi có ${bk?'cuốn':'tập'} mới</label>
+    ${(()=>{const k=nrm(d.title||'');const nx=k?relAll().filter(r=>nrm(r.title)===k&&r.date>=today()).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,3):[];return nx.length?`<div class="wide hint">Sắp phát hành: ${nx.map(r=>`${r.vol?'tập '+esc(r.vol):''} ngày ${dmy(r.date)}`).join(' · ')}</div>`:''})()}
     ${coverSrc(d)?'':`<div class="wide"><div class="hint" style="margin-bottom:4px">Màu bìa tự tạo</div><div class="colors">${COLORS.map(c=>`<button type="button" data-c="${c}" style="background:${c}" aria-pressed="${c===d.color}" aria-label="Màu ${c}"></button>`).join('')}<input type="color" id="f_color" value="${esc(/^#[0-9a-f]{6}$/i.test(d.color)?d.color:'#33414f')}" title="Chọn màu bất kỳ" aria-label="Chọn màu bất kỳ"></div></div>
     <div class="wide"><div class="hint" style="margin-bottom:4px">Hoạ tiết bìa và gáy</div><div class="pats">${Object.entries(PATS).map(([k,p])=>`<button type="button" data-pat="${k}" title="${p.name}" aria-label="Hoạ tiết ${p.name}" aria-pressed="${(d.pattern||'plain')===k}" style="background-color:${esc(d.color)};${patBg(k)}"></button>`).join('')}</div></div>`}
     <label class="wide">Ghi chú / tóm tắt<textarea id="f_note" rows="3" placeholder="Nội dung, nơi mua, tập đặc biệt…">${esc(d.note||'')}</textarea></label>
@@ -1134,7 +1291,7 @@ function drawDlg(){
   <div class="acts"><div>${ed.id?(ed.confirm?`<span class="warn">Xoá khỏi tủ? </span><button class="btn small" data-act="del2">Xoá</button> <button class="btn ghost small" data-act="nodel">Không</button>`:`<button class="btn ghost small" data-act="del">Xoá khỏi tủ</button>`):''}</div>
     <div class="r"><button class="btn ghost" data-act="close">Huỷ</button><button class="btn" data-act="save">Lưu</button></div></div></div>`;
 }
-function readForm(){const d=ed.d,g=id=>$(id);if(!g('f_title'))return;d.title=g('f_title').value.trim();d.author=g('f_author').value.trim();d.publisher=g('f_publisher').value.trim();d.genres=g('f_genres').value.trim();d.total=Math.min(500,Math.max(0,parseInt(g('f_total').value)||0));d.price=Math.max(0,+g('f_price').value||0);d.ongoing=g('f_ongoing').checked;d.note=g('f_note').value;if(g('f_caps'))d.caps=g('f_caps').checked;
+function readForm(){const d=ed.d,g=id=>$(id);if(!g('f_title'))return;d.title=g('f_title').value.trim();d.author=g('f_author').value.trim();d.publisher=g('f_publisher').value.trim();d.genres=g('f_genres').value.trim();d.total=Math.min(500,Math.max(0,parseInt(g('f_total').value)||0));d.price=Math.max(0,+g('f_price').value||0);d.ongoing=g('f_ongoing').checked;if(g('f_follow'))d.follow=g('f_follow').checked;d.note=g('f_note').value;if(g('f_caps'))d.caps=g('f_caps').checked;
   if(ed.sel&&g('f_bp')){const un=g('f_bu')&&g('f_bu').checked,nb={p:Math.max(0,+g('f_bp').value||0),d:un?'':(/^\d{4}-\d{2}-\d{2}$/.test(g('f_bd').value)?g('f_bd').value:'')};if(un)nb.u=true;d.buys={...d.buys,[ed.sel]:nb}}
   const hd=document.querySelector('#dlg details.hist');if(hd)ed.histOpen=hd.open;
   Object.assign(d,norm(d))}
@@ -1181,7 +1338,7 @@ $('dlg').addEventListener('click',e=>{
   if(act==='save'){readForm();if(!d.title){$('f_title').focus();$('f_title').placeholder='Cần nhập tên';return}const id=ed.id||newId();heroId=id;const data={...d};ed=null;$('dlg').hidden=true;save(id,data)}
 });
 $('dlg').addEventListener('change',e=>{if(!ed)return;if(e.target.id==='f_bp'||e.target.id==='f_bd'||e.target.id==='f_bu'||e.target.id==='f_price'){readForm();drawDlg();return}if(e.target.id==='f_total'){readForm();drawDlg()}if(e.target.id==='f_caps'){readForm();drawDlg()}if(e.target.id==='f_fsame'){readForm();ed.fsame=e.target.checked;if(ed.fsame){const k=ed.d.font||'base';ed.d.afont=k==='base'?'':k;ed.d.pfont=k==='base'?'':k}drawDlg()}if(e.target.id==='f_color'){const v=e.target.value;readForm();ed.d.color=v;drawDlg()}});
-addEventListener('keydown',e=>{if(e.key==='Escape'){$('tdlg').hidden=true;$('sdlg').hidden=true;$('idlg').hidden=true;if(ed)close();else closeMenu()}
+addEventListener('keydown',e=>{if(e.key==='Escape'){$('tdlg').hidden=true;$('sdlg').hidden=true;$('idlg').hidden=true;$('rldlg').hidden=true;if(ed)close();else closeMenu()}
   if(!ed&&route!=='lobby'&&!(e.target.matches&&e.target.matches('input,textarea'))){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}});
 
 /* ---- Excel ---- */
@@ -1237,6 +1394,7 @@ document.addEventListener('click',e=>{
   if(act==='sort'){const i=SORTS.findIndex(x=>x[0]===sort);sort=SORTS[(i+1)%SORTS.length][0];setPref('sort',sort);page=0;render()}
   if(act==='xlsx'){closeMenu();exportXlsx()}
   if(act==='spend'){closeMenu();openSpend()}
+  if(act==='releases'){closeMenu();openReleases()}
   if(act==='skin'){closeMenu();openSkins()}
   if(act==='sample'){closeMenu();let sd=5;const rr=()=>(sd=sd*16807%2147483647)/2147483647;
     SAMPLE.forEach((s,i)=>{const buys={};const own=s.owned||[];const recent=own.slice(-Math.min(own.length,6+i%4));
@@ -1292,7 +1450,7 @@ async function useLocal(msg){store=null;
       try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
     }catch(e){idb.db=null;const l=local.load();items={};for(const k in l)items[k]=norm(l[k])}}
   else{const l=local.load();items={};for(const k in l)items[k]=norm(l[k])}
-  mode='ready';if(route!=='lobby'&&!curRoom())route='lobby';applySkin();render();if(msg)toast(msg)}
+  mode='ready';if(route!=='lobby'&&!curRoom())route='lobby';applySkin();render();if(msg)toast(msg);setTimeout(()=>{syncReminders();webNotifyDue()},800)}
 tick();setInterval(tick,20000);render();
 const timer=setTimeout(()=>{if(mode==='load')useLocal('Chưa kết nối được kho lưu trữ, dữ liệu đang lưu trong trình duyệt này.')},10000);
 (async()=>{
@@ -1302,6 +1460,7 @@ const timer=setTimeout(()=>{if(mode==='load')useLocal('Chưa kết nối đượ
   store=db.collection('series');
   prefsDoc=db.doc('prefs/main');
   prefsDoc.onSnapshot(d=>{const v=d.exists&&d.data();if(v){prefs={...prefs,...v};if(route!=='lobby'&&!curRoom())route='lobby';try{localStorage.setItem('solra_prefs',slimPrefs())}catch(e){}applySkin();if(!ed)render()}},()=>{});
+  setTimeout(()=>webNotifyDue(),4000);
   store.onSnapshot(snap=>{clearTimeout(timer);mode='ready';items={};snap.docs.forEach(d=>{const v=d.data();if(v)items[d.id]=norm(v)});if(!ed)render();else{renderStatus();renderShelf()}},
     err=>{clearTimeout(timer);useLocal('Không đọc được kho lưu trữ ('+err.code+'), dữ liệu đang lưu trong trình duyệt này.')});
 })();
